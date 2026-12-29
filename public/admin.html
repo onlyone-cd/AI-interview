@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>AI 面试 · 招聘管理端</title>
+    <link rel="stylesheet" href="/admin.css?v=bank4" />
+  </head>
+  <body>
+    <!-- 登录 -->
+    <div class="login-wrap" id="loginView">
+      <div class="login-card">
+        <div class="brand">
+          <div class="mark">AI</div>
+          <div>
+            <h1>招聘管理端</h1>
+            <p class="sub">AI 面试 · 岗位知识库与面试评估</p>
+          </div>
+        </div>
+        <div class="field">
+          <label>账号</label>
+          <input class="input" id="username" autocomplete="username" placeholder="请输入账号" />
+        </div>
+        <div class="field">
+          <label>密码</label>
+          <input class="input" id="password" type="password" autocomplete="current-password" placeholder="请输入密码" />
+        </div>
+        <button class="btn primary" id="loginBtn" style="width: 100%; height: 38px; justify-content: center">登录</button>
+        <p class="hint" id="loginMsg" style="color:#b91c1c"></p>
+        <p class="hint">面试官账号由管理员在「账号」页创建。忘记密码请联系管理员重置。</p>
+      </div>
+    </div>
+
+    <!-- 后台 -->
+    <div class="layout hidden" id="appView">
+      <aside class="sidebar">
+        <div class="brand">
+          <div class="mark">AI</div>
+          <div><b>AI 面试</b><span>招聘评估系统</span></div>
+        </div>
+        <nav class="nav-list" id="navList">
+          <button class="nav-item active" data-view="overview">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>
+            <span class="desktop-label">总览</span><span class="mobile-label">总览</span>
+          </button>
+          <button class="nav-item" data-view="jobs">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>
+            <span class="desktop-label">岗位与知识库</span><span class="mobile-label">岗位</span>
+          </button>
+          <button class="nav-item" data-view="candidates">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.2"/><path d="M3 20a6 6 0 0 1 12 0"/><path d="M16 11a3 3 0 1 0 0-6"/><path d="M18 20a5 5 0 0 0-3-4.6"/></svg>
+            <span class="desktop-label">候选人</span><span class="mobile-label">候选人</span>
+          </button>
+          <button class="nav-item" data-view="assignments">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4M16 3v4M3 10h18"/><path d="M9 15l2 2 4-4"/></svg>
+            <span class="desktop-label">面试安排</span><span class="mobile-label">安排</span>
+          </button>
+          <button class="nav-item" data-view="reports">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19V5a1 1 0 0 1 1-1h11l4 4v11a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1z"/><path d="M8 13l3 3 5-6"/></svg>
+            <span class="desktop-label">面试报告</span><span class="mobile-label">报告</span>
+          </button>
+          <button class="nav-item" data-view="users" id="navUsers">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-2.9 1.2 2 2 0 1 1-4 0 1.7 1.7 0 0 0-2.9-1.2l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1A1.7 1.7 0 0 0 4.6 15a2 2 0 1 1 0-4 1.7 1.7 0 0 0 1.2-2.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1A1.7 1.7 0 0 0 11.5 4a2 2 0 1 1 4 0 1.7 1.7 0 0 0 2.9 1.2l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0 1.2 2.9 2 2 0 1 1 0 4z"/></svg>
+            账号与审计
+          </button>
+        </nav>
+        <div class="foot">
+          <div class="who">
+            <div class="avatar" id="avatar">管</div>
+            <div>
+              <b id="whoName">-</b>
+              <small id="whoRole">-</small>
+            </div>
+          </div>
+          <button class="btn ghost small" id="logoutBtn" style="margin-top: 10px; width: 100%; justify-content: center">退出</button>
+        </div>
+      </aside>
+
+      <div class="main">
+        <div class="topbar">
+          <h2 id="pageTitle">总览</h2>
+          <div class="row" id="topbarActions"></div>
+          <button id="profileButton" aria-label="我的账号" aria-haspopup="dialog"></button>
+        </div>
+        <div class="content" id="content"></div>
+      </div>
+    </div>
+
+    <dialog id="profileMenu" aria-labelledby="profileTitle">
+      <form method="dialog">
+        <div class="profile-head"><div><strong id="profileTitle"></strong><div class="muted" id="profileRole"></div></div>
+          <button class="btn" value="cancel" autofocus>关闭</button>
+        </div>
+        <button class="btn" id="profileUsers" value="users">账号与审计</button>
+        <button class="btn danger" value="logout">退出登录</button>
+      </form>
+    </dialog>
+    <div class="drawer-mask" id="drawerMask"></div>
+    <div class="drawer" id="drawer" inert role="dialog" aria-modal="true" aria-labelledby="drawerTitle">
+      <div class="drawer-head">
+        <h3 id="drawerTitle">详情</h3>
+        <button class="btn ghost small" id="drawerClose">关闭</button>
+      </div>
+      <div class="drawer-body" id="drawerBody"></div>
+    </div>
+
+    <div class="toast" id="toast"></div>
+    <script src="/admin.js?v=job-bank-1"></script>
+  </body>
+</html>

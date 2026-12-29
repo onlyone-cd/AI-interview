@@ -1,0 +1,205 @@
+{
+  "java": [
+    [
+      "腾讯视频 Java",
+      "https://www.nowcoder.com/discuss/742152164449017856"
+    ],
+    [
+      "字节跳动 Java",
+      "https://www.nowcoder.com/discuss/800632335287742464"
+    ],
+    [
+      "阿里云 Java",
+      "https://www.nowcoder.com/discuss/743873635672166400"
+    ]
+  ],
+  "backend": [
+    [
+      "腾讯科技 后端研发一面 面经",
+      "https://www.nowcoder.com/discuss/659160878889070592"
+    ]
+  ],
+  "go": [
+    [
+      "腾讯后台暑期实习面经",
+      "https://www.nowcoder.com/discuss/353156179461349376"
+    ]
+  ],
+  "python": [
+    [
+      "头条后端校招面经一二三面 腾讯后端实习一二面 面经",
+      "https://www.nowcoder.com/discuss/353155752653168640"
+    ]
+  ],
+  "web": [
+    [
+      "腾讯前端暑期实习一面",
+      "https://www.nowcoder.com/feed/main/detail/f7a2cace5aca45cebf948feb1c2d21c5"
+    ],
+    [
+      "字节面经-字节跳动前端开发岗面经-02",
+      "https://www.nowcoder.com/discuss/923168327453642752"
+    ],
+    [
+      "阿里云前端面试",
+      "https://www.nowcoder.com/feed/main/detail/f9cfec72229949f2be9b1eb096b24688"
+    ]
+  ],
+  "node": [
+    [
+      "字节面经-字节跳动前端开发岗面经-02",
+      "https://www.nowcoder.com/discuss/923168327453642752"
+    ]
+  ],
+  "cpp": [
+    [
+      "腾讯视频面经 C++",
+      "https://www.nowcoder.com/discuss/800756993676886016"
+    ]
+  ],
+  "android": [
+    [
+      "Android字节跳动三面面经（已OC）",
+      "https://www.nowcoder.com/discuss/353158425351757824"
+    ],
+    [
+      "腾讯——移动客户端日常实习面经",
+      "https://www.nowcoder.com/discuss/593849621798014976"
+    ]
+  ],
+  "ios": [
+    [
+      "字节iOS客户端面经（内含完整秋招面试经历）",
+      "https://www.nowcoder.com/discuss/353158156131966976"
+    ]
+  ],
+  "rag": [
+    [
+      "腾讯 RAG",
+      "https://www.nowcoder.com/discuss/878945851924627456"
+    ]
+  ],
+  "agent": [
+    [
+      "字节跳动 Agent",
+      "https://www.nowcoder.com/discuss/922659486983036928"
+    ],
+    [
+      "阿里云 Agent",
+      "https://www.nowcoder.com/discuss/933731739082510336"
+    ],
+    [
+      "阿里云 Agent算法 一面",
+      "https://www.nowcoder.com/discuss/924431631111159808"
+    ]
+  ],
+  "llm": [
+    [
+      "字节面经-字节跳动大模型算法岗面经-01",
+      "https://www.nowcoder.com/discuss/921942180380299264"
+    ],
+    [
+      "阿里面经-阿里大模型算法岗面经-01",
+      "https://api-cdn.nowcoder.com/discuss/923309531445071872"
+    ]
+  ],
+  "inference": [
+    [
+      "阿里面经-阿里大模型算法岗面经-01",
+      "https://api-cdn.nowcoder.com/discuss/923309531445071872"
+    ],
+    [
+      "字节面经-字节跳动大模型算法岗面经-01",
+      "https://www.nowcoder.com/discuss/921942180380299264"
+    ]
+  ],
+  "ml": [
+    [
+      "字节跳动数据科学面经",
+      "https://www.nowcoder.com/discuss/595574221514821632"
+    ]
+  ],
+  "rec": [
+    [
+      "字节跳动推荐算法一面面经",
+      "https://www.nowcoder.com/discuss/659401212353118208"
+    ]
+  ],
+  "data": [
+    [
+      "字节面经 字节跳动数据开发与数据分析岗面经-04",
+      "https://www.nowcoder.com/discuss/940040764464037888"
+    ],
+    [
+      "字节跳动数据开发主管面面经：技术点与项目追问整理",
+      "https://www.nowcoder.com/discuss/950966458194866176"
+    ]
+  ],
+  "db": [
+    [
+      "阿里云暑期面经——数据库内核",
+      "https://www.nowcoder.com/feed/main/detail/ed0a61cb885d4f9c882d01dd7b6e0a8b"
+    ]
+  ],
+  "qa": [
+    [
+      "本二211硕 字节测开一面 面经、测开实习",
+      "https://www.nowcoder.com/discuss/353159587362709504"
+    ]
+  ],
+  "sre": [
+    [
+      "阿里云技术线-SRE技术部-运维开发工程师 一面",
+      "https://www.nowcoder.com/feed/main/detail/34b4be90be8a400ab03712d2d1dbb830"
+    ]
+  ],
+  "cloud": [
+    [
+      "面经｜阿里云原生开发（实习、秋招、offer）",
+      "https://www.nowcoder.com/discuss/415077852842913792"
+    ]
+  ],
+  "cv": [
+    [
+      "腾讯旷视 计算机视觉实习生面经",
+      "https://www.nowcoder.com/discuss/353158798128914432"
+    ]
+  ],
+  "react": [
+    [
+      "腾讯内推腾讯面经",
+      "https://www.nowcoder.com/discuss/933698275830427648"
+    ],
+    [
+      "腾讯前端暑期实习一面",
+      "https://www.nowcoder.com/feed/main/detail/f7a2cace5aca45cebf948feb1c2d21c5"
+    ]
+  ],
+  "vue": [
+    [
+      "字节面经-字节跳动前端开发岗面经-01",
+      "https://www.nowcoder.com/discuss/923167773570629632"
+    ],
+    [
+      "字节面经-字节跳动前端开发岗面经-02",
+      "https://www.nowcoder.com/discuss/923168327453642752"
+    ]
+  ],
+  "analytics": [
+    [
+      "字节跳动数据科学一面面经",
+      "https://www.nowcoder.com/discuss/800792016572440576"
+    ],
+    [
+      "字节面经 字节跳动数据开发与数据分析岗面经-04",
+      "https://www.nowcoder.com/discuss/940040764464037888"
+    ]
+  ],
+  "rn": [["React Native 技术参考","https://reactnative.dev/docs/performance"]],
+  "common": [
+    [
+      "微软技术面试公开指南",
+      "https://careers.microsoft.com/v2/global/en/hiring-tips/technical-interviewing.html"
+    ]
+  ]
+}

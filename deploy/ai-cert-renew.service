@@ -1,0 +1,6 @@
+[Unit]
+Description=Refresh the interview IP certificate
+After=network-online.target
+[Service]
+Type=oneshot
+ExecStart=/opt/ai-certbot/bin/certbot renew --cert-name ai-interview-ip --quiet --deploy-hook "/usr/sbin/nginx -t && /usr/bin/systemctl reload nginx"

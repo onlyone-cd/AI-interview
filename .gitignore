@@ -1,0 +1,27 @@
+data/
+node_modules/
+.env
+config/*.env
+.tmp-test/
+.DS_Store
+
+# Local runtime, exports and interview evidence
+*.log
+*.db
+*.db-*
+*.sqlite*
+*.wav
+*.zip
+*.xlsx
+*.key
+*.pem
+.env.*
+!.env.example
+.workbuddy/
+previews/
+samples/
+__pycache__/
+*.pyc
+/云端四轮语音面试验收.html
+/自动建库验收.png
+/测试候选人简历-*.md

@@ -1,0 +1,31 @@
+{
+  "id": "/candidate",
+  "name": "AI 面试 · 候选人",
+  "short_name": "AI 面试",
+  "lang": "zh-CN",
+  "start_url": "/candidate",
+  "scope": "/candidate",
+  "display": "standalone",
+  "theme_color": "#ffffff",
+  "background_color": "#f4f6fb",
+  "icons": [
+    {
+      "src": "/interview-180.png",
+      "sizes": "180x180",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/interview-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/interview-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

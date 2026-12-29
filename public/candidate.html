@@ -1,0 +1,227 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#ffffff" />
+    <title>AI 面试</title>
+    <link rel="manifest" href="/candidate.webmanifest" />
+    <link rel="apple-touch-icon" href="/interview-180.png" />
+    <link rel="icon" href="/interview-192.png" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="AI 面试" />
+    <script defer src="/install.js"></script>
+    <link rel="stylesheet" href="/app.css?v=apply1" />
+    <link rel="stylesheet" href="/studio.css?v=dialog1" />
+    <link rel="stylesheet" href="/preflight.css?v=dialog2" />
+  </head>
+  <body>
+    <div class="app">
+      <!-- 导航栏 -->
+      <nav class="nav" id="nav">
+        <div class="nav-side">
+          <button class="nav-btn hidden" id="navBack" aria-label="返回">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+          </button>
+        </div>
+        <div class="nav-title" id="navTitle">AI 面试</div>
+        <div class="nav-side right"><button class="nav-btn" id="installApp">安装</button></div>
+      </nav>
+
+      <!-- ① 登录 -->
+      <section class="screen" id="screenLogin">
+        <div class="hero">
+          <img src="/interview-192.png" width="70" height="70" alt="" class="brand-logo" />
+          <h1>AI 面试</h1>
+          <p>管理简历、投递岗位、参加面试</p>
+        </div>
+        <div class="body" style="padding-top: 0">
+          <div class="card">
+            <div id="accountModes" class="account-modes"><button aria-pressed="true" id="accountLogin">登录</button><button aria-pressed="false" id="accountRegister">注册</button></div>
+            <p class="card-title" hidden id="inviteLabel">受邀激活或重设密码</p>
+            <label class="field"><span>手机号</span><input id="phone" autocomplete="username" type="tel" inputmode="numeric" maxlength="11" placeholder="请输入 11 位手机号" /></label>
+            <label class="field hidden" id="nameField"><span>姓名</span><input id="candidateName" type="text" maxlength="40" placeholder="与简历保持一致" /></label>
+            <label class="field"><span>密码</span><input id="accountPassword" type="password" autocomplete="current-password" maxlength="128" placeholder="至少 8 位" /></label>
+            <button class="btn primary" id="loginBtn">登录</button>
+            <p class="msg" id="loginMsg"></p>
+          </div>
+        </div>
+        <p class="footnote">已有 HR 档案但未设置密码？请向招聘负责人获取专属激活链接。</p>
+      </section>
+
+      <!-- ② 我的面试 -->
+      <section class="screen hidden" id="screenList">
+        <div class="body">
+          <div class="greet">
+            <h2 id="greetTitle">你好</h2>
+            <p id="greetSub">下面是招聘负责人为你安排的面试</p>
+          </div>
+          <div class="list" id="interviewList"></div>
+          <p class="empty hidden" id="listEmpty">暂未安排面试</p>
+          <section id="applicantHub" class="hub"></section>
+          <div class="card" id="tipsCard" style="margin-top: 16px">
+            <p class="card-title">面试前请确认</p>
+            <ul class="bullets">
+              <li>找一个安静、网络稳定的环境，戴耳机效果更好</li>
+              <li>请允许麦克风权限，全程使用语音回答</li>
+              <li>请结合实际经历独立作答，尽量保持面试页面打开</li>
+              <li>免按键模式下可直接回答，也可以说“请再说一遍”或“能换个说法吗”</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- ③ 面试中 -->
+      <section class="screen hidden" id="screenLive">
+        <header class="studio-tools">
+          <time id="sessionTimer" aria-label="本次面试时长">00:00</time>
+          <span id="liveProgress">开场</span>
+          <button id="settingsBtn" aria-label="面试设置" aria-expanded="false" aria-controls="callSettings">•••</button>
+        </header>
+        <div id="callSettings" hidden>
+          <strong id="liveRound"></strong>
+          <div id="modePicker" role="group" aria-label="面试模式">
+            <button data-mode="host" aria-pressed="true">数字人</button>
+            <button data-mode="audio" aria-pressed="false">语音</button>
+          </div>
+          <button id="cameraBtn">打开本机预览</button>
+          <small>仅在本机显示，不上传或保存画面。</small>
+
+        </div>
+        <section id="hostStage" aria-label="AI 面试官">
+          <div class="office" aria-hidden="true"></div>
+          <canvas id="hostCanvas" aria-hidden="true"></canvas>
+        </section>
+        <div class="dialogue">
+        <div class="progress"><i id="liveBar" style="width: 0%"></i></div>
+        <div class="prompt-area">
+          <div><span class="host-name">林知夏 · AI 面试官</span> <button id="repeatCurrent" hidden style="margin-left:8px;padding:6px 10px;color:#fff;background:#16283eaa;border:1px solid #ffffff50;border-radius:16px;font-size:13px">重听题目</button>
+          <p id="currentPrompt" aria-live="polite"></p></div>
+          <video id="selfView" muted playsinline autoplay hidden aria-label="本机预览"></video>
+        </div>
+        <div class="chat" id="chat" role="log" aria-label="面试对话"></div>
+        <div id="openingActions" hidden>
+          <p id="openingLabel" role="status"></p>
+          <button id="skipOpening">跳过介绍，进入第一题</button>
+        </div>
+        <div class="composer">
+          <div class="host-caption"><i></i><span id="hostStatus" role="status">准备就绪</span></div>
+          <div class="actions">
+            <button class="mic" id="micBtn" aria-label="开始回答">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><path d="M12 19v3"/></svg>
+              <span id="micLabel">开始回答</span>
+            </button>
+            <button id="autoVoice" aria-pressed="false">开启免按键</button>
+            <div class="mic-meta">
+              <div class="timer" id="micTimer">00:00<span class="wave hidden" id="wave"><i></i><i></i><i></i><i></i><i></i></span></div>
+              <p class="hint" id="micHint" role="status">点麦克风回答，也可以说“请再说一遍”</p>
+            </div>
+          </div>
+          <div class="studio-options" id="voiceOptions" hidden>
+            <button id="voiceYes"></button><button id="voiceNo"></button>
+          </div>
+        </div>
+        </div>
+      </section>
+
+      <!-- ④ 报告 -->
+      <section class="screen hidden" id="screenReport">
+        <div class="body" id="reportBody"></div>
+      </section>
+    </div>
+
+    <!-- tabBar：只在我的面试 / 报告页出现 -->
+    <div class="tabbar hidden" id="tabbar">
+      <button data-tab="list" class="active">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M8 4v16"/></svg>
+        <span>面试</span>
+      </button>
+      <button data-tab="report">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19V5a1 1 0 0 1 1-1h11l4 4v11a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1z"/><path d="M8 13l3 3 5-6"/></svg>
+        <span>报告</span>
+      </button>
+      <button data-tab="me">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="3.5"/><path d="M4.5 20a7.5 7.5 0 0 1 15 0"/></svg>
+        <span>我的</span>
+      </button>
+    </div>
+
+    <dialog id="consentSheet" aria-labelledby="prepTitle">
+      <header><span id="prepStep"></span><button id="consentCancel">暂时退出</button></header>
+      <div id="prepTrack"><i></i><i></i><i></i></div>
+      <main>
+        <h2 id="prepTitle" tabindex="-1"></h2>
+        <section id="prepRules">
+          <p id="resumeCheck" role="status" hidden></p>
+          <p>面试由 AI 提问和评分，结果仅供参考，最终由招聘人员复核。</p>
+          <article><b>01　独立作答</b><p>请在安静、网络稳定的地方独立完成，关闭无关应用和通知，不要录屏或外传题目。</p></article>
+          <article><b>02　保持面试页面开启</b><p>正式答题时页面带有个人水印。切换应用或窗口失焦可能被记录，记录包括离开次数、时长和打印操作。</p></article>
+          <article><b>03　录音与隐私</b><p>语音会提交识别，正式回答会录音，交流请求会留存文字供人工复核，保存 90 天，到期自动删除，可联系 HR 提前删除。试音会发送给语音识别服务，本系统不保存试音录音和文字，不计分。摄像头仅供本人本机预览。</p></article>
+          <div id="liveChoice" hidden><label class="sheet-check"><input type="checkbox" id="liveConsent">连续语音对话（可选）。同意将当前题目、相关作答原文、已答摘要和发言音频发送至阿里云百炼，用于连续交流与转写。搭配免按键可直接插话和补充，断线时改用原识别服务。</label></div>
+          <label class="sheet-check"><input type="checkbox" id="draftConsent">本机加密暂存未提交录音（可选）。同一标签页刷新后可在 30 分钟内恢复最近保存的片段。提交或退出登录后清除。共用设备请勿开启。</label>
+          <label class="sheet-check"><input type="checkbox" id="autoConsent">启用免按键对话（可选）。答题时持续监听，检测到说话后分段上传识别，停顿后自动提交。建议戴耳机，可随时切回手动。</label>
+          <label class="sheet-check"><input type="checkbox" id="consentCheck">我已阅读面试须知，同意试音识别和正式面试录音</label>
+        </section>
+        <section id="prepDevices" hidden>
+          <p>请先试听提示音，下一步将检测麦克风和语音识别。摄像头可选，画面仅在本机预览。</p>
+          <article><button id="testNet">重新检测</button><b>网络连接</b><p id="netResult" role="status"></p></article>
+          <article><button id="testSound">播放提示音</button><b>扬声器</b><p id="soundResult">请调高媒体音量，试听三声音符。</p>
+            <button hidden id="heard">我听到了</button></article>
+          <article><button id="testCamera">摄像头预览</button><b>光线与构图 · 可选</b>
+            <p id="lightResult" role="status">请面向光源，将脸对准画面中央。</p>
+            <video id="testView" muted playsinline autoplay hidden></video></article>
+          <p id="voiceAdvice" role="status"></p>
+          <details id="voiceHelp"><summary>无法录音或需要其他作答安排？</summary>
+            <p>请在浏览器的站点设置中允许麦克风，关闭其他通话后重新检测。也可以在另一台设备打开原邀请链接，用相同身份继续。已提交的回答会保留。需要无障碍安排或仍无法录音，请联系邀请中的招聘负责人。</p>
+          </details>
+          <button id="retryDevices">重新检查连接和语音服务</button>
+        </section>
+        <section id="prepPractice" hidden>
+          <p>试音将发送给语音识别服务。本系统不保存试音录音或文字，不计入面试成绩。</p>
+          <article id="readCard"><b>请用平时说话的音量朗读</b>
+            <h3 id="trialLine">您好，我已经准备好参加今天的面试。</h3>
+            <canvas id="trialWave" width="680" height="100" aria-label="实时麦克风音量波形"></canvas>
+            <p id="deviceResult" role="status"></p>
+          </article>
+          <button id="testMic">开始试音</button>
+          <button id="retryTrial" hidden>重试识别这段录音</button>
+          <button id="repeatGuide">重听说明</button>
+          <p id="trialHint" role="status"></p>
+          <article id="recognized" hidden><b>AI 听到的是</b>
+            <p id="trialText"></p>
+            <audio id="trialAudio" controls hidden></audio>
+            <label class="sheet-check"><input type="checkbox" id="trialConfirm">我确认识别结果符合我的朗读</label>
+          </article>
+        </section>
+        <section id="prepCount" hidden><strong id="countValue" role="status"></strong><p>请准备好，倒计时结束后进入正式面试。</p></section>
+      </main>
+      <footer><button id="prepBack">上一步</button><button id="consentStart" disabled>同意并检测</button></footer>
+    </dialog>
+
+    <dialog id="questionsDialog" class="call-dialog">
+      <small>面试已提交 · 不计入评分</small>
+      <h2>感谢您的时间和分享！</h2>
+      <p>还有想了解的吗？</p>
+      <p>你可以在 5 分钟内了解本轮流程，或直接查看报告。</p>
+      <div id="faqChoices"></div>
+      <p id="faqReply" role="status"></p>
+      <button class="btn primary" id="viewResults">结束并查看报告</button>
+    </dialog>
+    <dialog id="installGuide" class="call-dialog">
+      <h2>添加到主屏幕</h2>
+      <p id="installHelp"></p>
+      <form method="dialog"><button class="btn primary">知道了</button></form>
+    </dialog>
+    <!-- 防外泄水印：面试页整屏铺一层半透明文字（姓名 + 手机后四位 + 时间），
+         截图流出后可反查到是谁、什么时候，浏览器拦不住截图，只能让它带标记。 -->
+    <div class="watermark hidden" id="watermark" aria-hidden="true"></div>
+
+    <div class="toast" id="toast"></div>
+    <script src="/voice-draft.js?v=dialog2"></script>
+    <script src="/realtime.js?v=turn2"></script>
+    <script src="/voice.js?v=duration2"></script>
+    <script src="/studio.js"></script>
+    <script src="/preflight.js?v=trial2"></script>
+    <script src="/candidate.js?v=duration2"></script>
+  </body>
+</html>

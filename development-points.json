@@ -1,0 +1,3512 @@
+{
+  "java-226f0b6d47809f65": {
+    "points": [
+      {
+        "weight": 45,
+        "criterion": "指出线程多在等待下游响应，加线程只是增加并发等待，未必提升吞吐",
+        "alternative": "瓶颈在等待而非线程数，增加线程不会提高处理能力"
+      },
+      {
+        "weight": 35,
+        "criterion": "指出盲目加线程可能压垮下游或加剧问题",
+        "alternative": "并发增加会加重下游负载，可能使情况更糟"
+      },
+      {
+        "weight": 20,
+        "criterion": "提出应先定位等待点与吞吐，再决定处理方式",
+        "alternative": "先排查阻塞位置和实际吞吐量"
+      }
+    ]
+  },
+  "java-dc58569e4543780b": {
+    "points": [
+      {
+        "weight": 40,
+        "criterion": "按固定批次划分并提交事务",
+        "alternative": "分批提交，每批一个事务"
+      },
+      {
+        "weight": 30,
+        "criterion": "记录检查点，失败时回滚当前批并从检查点重试",
+        "alternative": "保存已处理位置，失败后从该位置继续"
+      },
+      {
+        "weight": 30,
+        "criterion": "保证重试幂等，避免重复处理",
+        "alternative": "重试时做幂等控制，防止重复写入"
+      }
+    ]
+  },
+  "java-bf61a1d26d34d4b0": {
+    "points": [
+      {
+        "weight": 30,
+        "criterion": "采集每次GC前后的堆占用，对比回收后基线是否抬升",
+        "alternative": "记录GC前后堆使用量，观察回收后基线变化"
+      },
+      {
+        "weight": 25,
+        "criterion": "采集存活对象直方图",
+        "alternative": "获取GC后存活对象分布/直方图"
+      },
+      {
+        "weight": 20,
+        "criterion": "采集分配速率",
+        "alternative": "记录对象分配速率"
+      },
+      {
+        "weight": 25,
+        "criterion": "抓取对象保留路径以定位增长来源",
+        "alternative": "分析引用链/保留路径，找出对象为何无法回收"
+      }
+    ]
+  },
+  "java-830c3e1d95511283": {
+    "points": [
+      {
+        "weight": 40,
+        "criterion": "在任务结束时用try/finally清理ThreadLocal",
+        "alternative": "任务完成后在finally中remove ThreadLocal"
+      },
+      {
+        "weight": 30,
+        "criterion": "异步场景显式捕获并传递上下文",
+        "alternative": "跨线程时手动传递上下文，不依赖线程绑定"
+      },
+      {
+        "weight": 30,
+        "criterion": "避免依赖线程绑定状态，防止线程复用导致上下文串用",
+        "alternative": "不把业务上下文仅存于ThreadLocal，避免复用线程时串数据"
+      }
+    ]
+  },
+  "java-cd94ae95179c0d4c": {
+    "points": [
+      {
+        "weight": 40,
+        "criterion": "指出旧类卸载的前提是其类加载器不可达，类加载器被回收后其加载的类才可能卸载",
+        "alternative": "类卸载以类加载器不可达为前提，加载器存活则类无法卸载"
+      },
+      {
+        "weight": 35,
+        "criterion": "指出常见根因是线程、注册表或缓存持有类加载器的引用，导致加载器不可达条件不满足",
+        "alternative": "线程上下文类加载器、静态注册表、缓存等长期持有加载器引用"
+      },
+      {
+        "weight": 25,
+        "criterion": "指出类卸载还需无实例、静态引用和线程上下文引用等对类或加载器的强引用",
+        "alternative": "实例、静态字段、线程上下文等引用会阻止卸载"
+      }
+    ],
+    "fatal": "类卸载只看类对象是否被引用，与类加载器无关。"
+  },
+  "java-b6fcc8e374f40221": {
+    "points": [
+      {
+        "weight": 40,
+        "criterion": "指出入口处计算统一截止时间，并将剩余期限向下传播给各依赖调用",
+        "alternative": "入口设定 deadline，各依赖使用剩余时间而非固定超时"
+      },
+      {
+        "weight": 35,
+        "criterion": "指出各依赖按剩余时间设置超时，超时后取消 Future 并中断底层调用",
+        "alternative": "按剩余预算设超时，超时取消任务并中断执行线程"
+      },
+      {
+        "weight": 25,
+        "criterion": "指出不能给每个依赖各设固定超时，否则总耗时可能超过预算",
+        "alternative": "固定超时叠加无法保证整体预算"
+      }
+    ],
+    "fatal": "每个依赖各设固定超时，总耗时自然不超过预算。"
+  },
+  "java-e66ca4390001af5a": {
+    "points": [
+      {
+        "weight": 40,
+        "criterion": "指出对齐请求延迟、GC 日志、安全点日志与线程栈的时间戳，观察停顿是否与 GC 或安全点事件重合",
+        "alternative": "将延迟尖刺与 GC、安全点、线程栈时间戳对齐比对"
+      },
+      {
+        "weight": 35,
+        "criterion": "指出构造对照观察，通过对比判断停顿是否由 JVM 引起",
+        "alternative": "设置对照实验验证停顿与 JVM 事件的相关性"
+      },
+      {
+        "weight": 25,
+        "criterion": "指出不能预设停顿一定是 GC 造成，日志缺失不等于没有 GC",
+        "alternative": "停顿原因需验证，不能仅凭日志缺失断定非 GC"
+      }
+    ],
+    "fatal": "停顿一定是GC造成的，日志没有就是日志没开。"
+  },
+  "java-8819d33bfeca7ab4": {
+    "points": [
+      {
+        "weight": 35,
+        "criterion": "指出按流量比例灰度并对比同类负载",
+        "alternative": "逐步放量灰度，在相同负载下对比新旧 JDK"
+      },
+      {
+        "weight": 35,
+        "criterion": "指出以稳态尾延迟、错误率和资源消耗设定回退阈值",
+        "alternative": "用尾延迟、错误率、资源消耗作为回滚标准"
+      },
+      {
+        "weight": 30,
+        "criterion": "指出出现异常即回滚",
+        "alternative": "指标异常时立即回退"
+      }
+    ],
+    "fatal": "新JDK性能更好，灰度只需看平均响应时间。"
+  },
+  "java-a01918f36de3df32": {
+    "points": [
+      {
+        "weight": 50,
+        "criterion": "HashMap 通过键的 hashCode 计算桶位置来定位键，修改编号后 hashCode 变化，键会落到不同的桶。",
+        "alternative": "HashMap 用 hashCode 决定桶下标，改字段后哈希值变了，桶位置随之改变。"
+      },
+      {
+        "weight": 50,
+        "criterion": "原桶中保存的键仍是旧哈希值对应的位置，按新哈希值查找时找不到该键，因此可能查不回来。",
+        "alternative": "查找时按新哈希值去新桶找，而键实际还在旧桶，所以 get 返回不到。"
+      }
+    ],
+    "fatal": "改编号不影响查找，HashMap 会按新编号自动重新定位。"
+  },
+  "java-d7c6b4cc545b27b0": {
+    "points": [
+      {
+        "weight": 15,
+        "criterion": "明确说出 volatile 保证可见性，或通过并发读到同一旧值说明共享可见",
+        "alternative": "读到同一个旧值的例子也能说明可见不等于互斥"
+      },
+      {
+        "weight": 30,
+        "criterion": "递增整体不是原子操作",
+        "alternative": "用交错执行的具体过程说明也可"
+      },
+      {
+        "weight": 25,
+        "criterion": "说明读取、加一、写回的过程",
+        "alternative": "同读5，分别计算后各写6"
+      },
+      {
+        "weight": 30,
+        "criterion": "说明覆盖导致少计",
+        "alternative": "两个增量只有一次生效"
+      }
+    ],
+    "fatal": "volatile 能保证递增操作原子，所以不会少计。"
+  },
+  "java-99028f432a237342": {
+    "points": [
+      {
+        "weight": 50,
+        "criterion": "Spring 事务基于代理实现，同类内部调用（this 调用）绕过代理，事务注解不生效。",
+        "alternative": "事务靠代理拦截，类内自调用不经过代理，注解失效。"
+      },
+      {
+        "weight": 50,
+        "criterion": "确认事务是否生效需核对调用是否跨过代理边界（如通过注入的代理对象调用），而非仅看方法上是否有注解。",
+        "alternative": "要检查调用是否经过代理对象，而不是直接 this 调用。"
+      }
+    ],
+    "fatal": "只要方法上有事务注解，同类内部调用也一定生效。"
+  },
+  "java-808c2bd316b7e668": {
+    "points": [
+      {
+        "weight": 50,
+        "criterion": "频繁按下标读取应选 ArrayList，其随机访问为 O(1)。",
+        "alternative": "选 ArrayList，因为底层数组支持常数时间下标访问。"
+      },
+      {
+        "weight": 50,
+        "criterion": "ArrayList 尾部追加均摊 O(1)，但扩容时存在数组拷贝代价。",
+        "alternative": "尾部追加平均常数时间，扩容会复制元素带来开销。"
+      }
+    ],
+    "fatal": "频繁按下标读取应选 LinkedList，因为链表插入删除快。"
+  },
+  "java-b34c0a30024a3a09": {
+    "points": [
+      {
+        "weight": 35,
+        "criterion": "采集首次请求的线程调用栈，确认是否停留在类初始化相关帧（如 <clinit>、Class.forName、类加载器加载）",
+        "alternative": "抓取首次调用栈并检查是否处于类初始化/类加载路径"
+      },
+      {
+        "weight": 30,
+        "criterion": "测量类初始化耗时或首次加载耗时，与后续请求耗时对比",
+        "alternative": "记录首次类加载/初始化时间并与预热后耗时比较"
+      },
+      {
+        "weight": 20,
+        "criterion": "隔离外部资源开销（如连接建立、连接池预热、DNS、远程调用），排除其导致首次慢的可能",
+        "alternative": "排除连接预热等外部因素后再判断"
+      },
+      {
+        "weight": 15,
+        "criterion": "通过预热后再次请求耗时恢复正常来验证结论",
+        "alternative": "对比预热前后耗时确认"
+      }
+    ],
+    "fatal": "首次慢一定是类初始化阻塞，和连接预热无关。"
+  },
+  "java-7a31240626b85a72": {
+    "points": [
+      {
+        "weight": 40,
+        "criterion": "审计记录使用独立事务提交，与订单事务分离，使订单回滚时审计仍保留",
+        "alternative": "审计走独立事务/REQUIRES_NEW 提交，不随订单事务回滚"
+      },
+      {
+        "weight": 30,
+        "criterion": "说明独立事务会额外占用数据库连接，需注意连接池占用与并发风险",
+        "alternative": "指出独立事务增加连接占用"
+      },
+      {
+        "weight": 30,
+        "criterion": "说明审计提交失败时的异常传播与处理策略，避免影响订单事务或丢失审计",
+        "alternative": "考虑审计异常如何传播、是否吞掉或记录"
+      }
+    ],
+    "fatal": "审计和订单放同一事务，回滚后审计自然也会保留。"
+  },
+  "java-155c3683559049da": {
+    "points": [
+      {
+        "weight": 45,
+        "criterion": "使用堆转储（heap dump）工具分析，从 GC Roots 到该对象的引用链定位持有者",
+        "alternative": "通过 heap dump 查 GC Roots 引用链找到持有对象"
+      },
+      {
+        "weight": 30,
+        "criterion": "定位到具体持有者字段或集合（如缓存、监听器列表、静态字段）",
+        "alternative": "找出持有该对象的字段或集合"
+      },
+      {
+        "weight": 25,
+        "criterion": "根据定位结果修复泄漏点（如移除引用、清理缓存、注销监听器）",
+        "alternative": "修复持有引用处"
+      }
+    ],
+    "fatal": "对象留在堆里说明GC没执行，手动调用System.gc即可释放。"
+  },
+  "java-0e61cf625ea4a6ec": {
+    "points": [
+      {
+        "weight": 40,
+        "criterion": "Future 超时只放弃等待结果，不会自动取消或中断正在执行的任务",
+        "alternative": "超时仅表示等待超时，任务仍在后台执行"
+      },
+      {
+        "weight": 30,
+        "criterion": "需显式调用 cancel（如 cancel(true)）尝试取消任务并中断线程",
+        "alternative": "调用 Future.cancel 取消执行"
+      },
+      {
+        "weight": 30,
+        "criterion": "在查询层设置语句超时（如 Statement.setQueryTimeout）或响应中断，使数据库查询真正终止",
+        "alternative": "设置 JDBC 查询超时或让查询响应中断"
+      }
+    ],
+    "fatal": "超时后线程会自动被杀死，数据库查询随之终止。"
+  },
+  "java-281accd99bf94c74": {
+    "points": [
+      {
+        "weight": 60,
+        "criterion": "双等号比较的是引用身份（是否指向同一对象），内容相同但对象不同时结果为false",
+        "alternative": "== 比较的是对象引用地址，不是字符串内容"
+      },
+      {
+        "weight": 40,
+        "criterion": "比较字符串内容应使用equals方法，并注意空值处理",
+        "alternative": "用 equals 比较内容，调用前判空或用 Objects.equals"
+      }
+    ],
+    "fatal": "内容一样双等号就一定相等，因为字符串会复用同一对象。"
+  },
+  "java-69681e33f1b06c02": {
+    "points": [
+      {
+        "weight": 50,
+        "criterion": "使用try-with-resources语句自动关闭资源，无论是否抛出异常都能保证关闭",
+        "alternative": "用 try-with-resources 管理流，退出块时自动 close"
+      },
+      {
+        "weight": 25,
+        "criterion": "多个资源按声明的逆序关闭",
+        "alternative": "资源按声明顺序的相反顺序关闭"
+      },
+      {
+        "weight": 25,
+        "criterion": "主异常被保留，关闭时产生的异常作为抑制异常附加到主异常上",
+        "alternative": "关闭异常通过 addSuppressed 附加，不覆盖主异常"
+      }
+    ],
+    "fatal": "只要在方法末尾调用close即可，出错时流会自动关闭。"
+  },
+  "java-4d76b22a0e36a218": {
+    "points": [
+      {
+        "weight": 50,
+        "criterion": "遍历时直接删除会使迭代器状态失效，可能跳过元素导致漏删",
+        "alternative": "直接删除后迭代器索引错位，下一个元素被跳过"
+      },
+      {
+        "weight": 50,
+        "criterion": "直接删除可能触发并发修改异常（ConcurrentModificationException）；应使用迭代器的remove方法或过滤方式删除",
+        "alternative": "用 Iterator.remove 或 removeIf 删除，避免 ConcurrentModificationException"
+      }
+    ],
+    "fatal": "遍历时删除元素总是安全的，只是偶尔漏删而已。"
+  },
+  "java-c28d53e70479d9e4": {
+    "points": [
+      {
+        "weight": 40,
+        "criterion": "使用BigDecimal进行金额计算，从字符串或整数分构造，避免用double构造",
+        "alternative": "用 BigDecimal 并以字符串或整数分初始化，不用 double 构造"
+      },
+      {
+        "weight": 30,
+        "criterion": "统一精度与舍入模式（如指定scale和RoundingMode）",
+        "alternative": "明确设置 scale 和 RoundingMode"
+      },
+      {
+        "weight": 30,
+        "criterion": "按业务规则在行级或总额处进行舍入",
+        "alternative": "根据业务决定在明细行或汇总处舍入"
+      }
+    ],
+    "fatal": "用double累加后再四舍五入即可，误差可以忽略。"
+  },
+  "java-6b11fd35af5e86c3": {
+    "points": [
+      {
+        "weight": 40,
+        "criterion": "指出虚拟线程只降低线程等待成本，不增加数据库的处理容量或连接数上限",
+        "alternative": "虚拟线程提升的是并发等待效率，数据库吞吐能力不变"
+      },
+      {
+        "weight": 35,
+        "criterion": "指出并发请求涌入会耗尽数据库连接池或压垮数据库，导致数据库成为瓶颈",
+        "alternative": "大量并发请求同时占用连接池，数据库连接被耗尽"
+      },
+      {
+        "weight": 25,
+        "criterion": "提出按下游数据库吞吐能力进行限流或控制并发",
+        "alternative": "根据数据库可承受的吞吐设置限流或并发上限"
+      }
+    ],
+    "fatal": "断言虚拟线程数量无限，因此数据库连接数也应无限扩容"
+  },
+  "java-460325ea98996f18": {
+    "points": [
+      {
+        "weight": 40,
+        "criterion": "在缓存值中加入版本号以区分新旧格式",
+        "alternative": "缓存对象携带版本标识"
+      },
+      {
+        "weight": 35,
+        "criterion": "保留旧字段并让新版本兼容读取旧格式数据",
+        "alternative": "新版本读取时兼容旧字段，旧版本忽略未知字段"
+      },
+      {
+        "weight": 25,
+        "criterion": "新版本写入新格式，旧版本仍能按旧格式读取或忽略未知字段，从而支持回退",
+        "alternative": "新旧版本双向兼容，回退后旧版本可正常读取缓存"
+      }
+    ],
+    "fatal": "断言直接改字段类型即可，序列化框架会自动兼容旧数据"
+  },
+  "java-b7f02a1b77c72c73": {
+    "points": [
+      {
+        "weight": 40,
+        "criterion": "对比进程 RSS 与 Java 堆使用量，确认堆外内存占用",
+        "alternative": "用 RSS 减去堆使用量估算堆外部分"
+      },
+      {
+        "weight": 35,
+        "criterion": "统计直接缓冲池（Direct Buffer）容量作为堆外内存来源之一",
+        "alternative": "检查 DirectByteBuffer 或直接内存池占用"
+      },
+      {
+        "weight": 25,
+        "criterion": "统计线程数乘以线程栈大小作为堆外内存来源之一",
+        "alternative": "按线程数量与栈大小估算线程栈占用"
+      }
+    ],
+    "fatal": "断言堆曲线平稳说明内存没问题，容器告警是误报"
+  },
+  "java-184a6084aa7a03a2": {
+    "points": [
+      {
+        "weight": 40,
+        "criterion": "分别测量在线请求与批量处理两类负载的分配速率",
+        "alternative": "对比两类负载的对象分配速率"
+      },
+      {
+        "weight": 35,
+        "criterion": "分别测量两类负载的 GC 停顿分位（如 P99）和吞吐",
+        "alternative": "对比两类负载的 GC 停顿分布与吞吐指标"
+      },
+      {
+        "weight": 25,
+        "criterion": "根据两类负载的测量差异是否显著来决定是否分开配置 GC 参数",
+        "alternative": "若指标差异明显则分别设置 GC 参数，否则可共用"
+      }
+    ],
+    "fatal": "断言批量处理吞吐高就说明 GC 参数适合所有场景"
+  },
+  "java-fdece6f4db51aa04": {
+    "points": [
+      {
+        "weight": 50,
+        "criterion": "指出阻塞方法（如 sleep、wait、take）在收到中断时抛出 InterruptedException，并在抛出时清除线程的中断标记。",
+        "alternative": "阻塞方法检测到中断后抛 InterruptedException，同时把中断状态复位为 false。"
+      },
+      {
+        "weight": 30,
+        "criterion": "指出若 catch 后未恢复中断标记，标记即丢失，线程会继续等待或继续执行。",
+        "alternative": "捕获后不调用 Thread.currentThread().interrupt()，中断状态就保持 false。"
+      },
+      {
+        "weight": 20,
+        "criterion": "指出这是阻塞方法抛出 InterruptedException 时的既定行为，而非中断标记被其他线程或 GC 清除。",
+        "alternative": "清除中断标记是抛出 InterruptedException 的阻塞方法自身行为。"
+      }
+    ],
+    "fatal": "中断标记会一直保留，直到线程自然结束才消失。"
+  },
+  "java-00ca2a6bc25f561a": {
+    "points": [
+      {
+        "weight": 35,
+        "criterion": "指出关停时先设置停止标志并调用 interrupt 唤醒正在等待的工作线程。",
+        "alternative": "用 volatile 停止标志配合 Thread.interrupt() 让阻塞中的线程退出等待。"
+      },
+      {
+        "weight": 35,
+        "criterion": "指出在 catch InterruptedException 中恢复中断标记（Thread.currentThread().interrupt()）后退出循环，避免吞掉中断。",
+        "alternative": "捕获后重新设置中断状态并 break/return 结束循环。"
+      },
+      {
+        "weight": 30,
+        "criterion": "指出在 finally 中释放资源（如关闭连接、释放锁、清理状态）。",
+        "alternative": "退出前用 finally 做资源清理。"
+      }
+    ],
+    "fatal": "捕获 InterruptedException 后直接忽略，线程继续循环等待。"
+  },
+  "java-298b3309e10a60d7": {
+    "points": [
+      {
+        "weight": 30,
+        "criterion": "指出关停时先拒绝新任务（停止接收新请求）。",
+        "alternative": "先关闭入口/停止接收新任务，再处理在途任务。"
+      },
+      {
+        "weight": 35,
+        "criterion": "指出对在途任务限时等待完成，超时后再中断或强制取消。",
+        "alternative": "设置等待超时，超时后调用 interrupt 取消剩余任务。"
+      },
+      {
+        "weight": 35,
+        "criterion": "指出已落库未确认的任务依靠持久化进度与幂等键在重启后重放/确认，保证不丢不重。",
+        "alternative": "未确认任务通过持久化状态加幂等键在重启后补偿确认。"
+      }
+    ],
+    "fatal": "关停时直接强杀进程，未确认任务无需处理。"
+  },
+  "java-9eb7d94d733f3acc": {
+    "points": [
+      {
+        "weight": 45,
+        "criterion": "指出锁对象是共享实例，所有线程争用同一把锁，临界区被互斥执行，因此不同账户的扣款也串行。",
+        "alternative": "同一把锁被所有线程竞争，临界区只能一个线程进入，故不同账户也串行。"
+      },
+      {
+        "weight": 35,
+        "criterion": "指出应按账户维度加锁（如按账户 ID 分段/分锁），使不同账户可并行。",
+        "alternative": "按账户 ID 使用分段锁或每账户独立锁，减少锁竞争。"
+      },
+      {
+        "weight": 20,
+        "criterion": "指出锁住整个服务会降低并发性能，不同账户无法并行扣款。",
+        "alternative": "全局锁导致并发度降为 1，不同账户扣款被串行化。"
+      }
+    ],
+    "fatal": "锁住整个服务不影响性能，不同账户仍可并行扣款。"
+  },
+  "java-b7b0d006173fcd2a": {
+    "points": [
+      {
+        "weight": 40,
+        "criterion": "按账户ID分段加锁，使不同账户的扣款落在不同锁上从而并行处理",
+        "alternative": "按账户ID哈希分桶加锁；按账户ID取模分段加锁"
+      },
+      {
+        "weight": 30,
+        "criterion": "锁内复查余额，避免并发下余额校验失效",
+        "alternative": "加锁后重新读取余额再判断是否足够"
+      },
+      {
+        "weight": 20,
+        "criterion": "限制锁数量（如固定分段数）防止锁对象随账户数膨胀",
+        "alternative": "使用固定大小的锁数组或分段锁池"
+      },
+      {
+        "weight": 10,
+        "criterion": "跨账户操作按账户ID排序加锁以避免死锁",
+        "alternative": "按ID升序依次获取多把锁"
+      }
+    ],
+    "fatal": "按账户加锁后无需复查余额，锁内数据一定最新。"
+  },
+  "java-eb71bf7a0bbc2447": {
+    "points": [
+      {
+        "weight": 40,
+        "criterion": "跨账户操作按账户ID稳定排序后依次加锁，避免循环等待导致死锁",
+        "alternative": "按ID升序获取多把锁；统一加锁顺序"
+      },
+      {
+        "weight": 30,
+        "criterion": "使用tryLock并设置超时，获取失败时释放已持有的锁，避免无限等待",
+        "alternative": "带超时的尝试加锁，失败则放弃并释放已获锁"
+      },
+      {
+        "weight": 20,
+        "criterion": "获取锁失败时回滚或重试，保证转账原子性",
+        "alternative": "失败后撤销已扣款或重新执行整个转账"
+      },
+      {
+        "weight": 10,
+        "criterion": "明确转账一侧失败时另一侧不保留成功结果",
+        "alternative": "任一侧失败则整体不生效"
+      }
+    ],
+    "fatal": "转账一侧失败无需回滚，另一侧成功即可。"
+  },
+  "java-455c508912ca2c24": {
+    "points": [
+      {
+        "weight": 40,
+        "criterion": "泛型擦除后List<Integer>与List<String>在运行时同为List，编译期无法校验反序列化得到的元素类型",
+        "alternative": "运行时泛型类型信息被擦除，编译器无法检查反序列化结果的实际元素类型"
+      },
+      {
+        "weight": 30,
+        "criterion": "反序列化按目标声明类型构造元素，目标声明为List<String>时数字被转成字符串",
+        "alternative": "反序列化器依据目标类型把数字元素转换为字符串"
+      },
+      {
+        "weight": 30,
+        "criterion": "编译期只检查声明类型，不检查运行时反序列化产生的元素类型",
+        "alternative": "编译器无法验证反序列化后的实际元素类型"
+      }
+    ],
+    "fatal": "泛型擦除后运行时仍能拿到元素类型，所以反序列化会自动把数字转成字符串。"
+  },
+  "java-72dc1cc34dc5b651": {
+    "points": [
+      {
+        "weight": 40,
+        "criterion": "使用TypeReference或ParameterizedType显式传入元素类型，使反序列化保留元素类型",
+        "alternative": "通过TypeReference<List<Integer>>或构造ParameterizedType指定泛型参数"
+      },
+      {
+        "weight": 30,
+        "criterion": "反序列化时逐元素校验类型，不符即抛异常，避免静默转换",
+        "alternative": "对每个元素做类型检查，类型不匹配时抛出异常"
+      },
+      {
+        "weight": 30,
+        "criterion": "仅声明List<Integer>不足以保留类型，需要额外传入类型信息",
+        "alternative": "声明泛型类型本身不能保证反序列化保留元素类型"
+      }
+    ],
+    "fatal": "只要声明成List<Integer>，反序列化就会自动保留数字类型，无需额外处理。"
+  },
+  "java-abab008dd5daa12f": {
+    "points": [
+      {
+        "weight": 35,
+        "criterion": "按消息头中的版本号选择对应的DTO或映射进行反序列化，而不是统一按最新格式解析。",
+        "alternative": "根据版本字段路由到对应版本的解析器/类。"
+      },
+      {
+        "weight": 25,
+        "criterion": "缺失版本号时使用默认版本映射，而不是直接按最新格式解析。",
+        "alternative": "无版本号走默认版本或兼容旧版本。"
+      },
+      {
+        "weight": 25,
+        "criterion": "在反序列化边界校验字段与元素类型，将类型不匹配隔离为明确错误，而不是让异常扩散或静默转换。",
+        "alternative": "入口处做类型校验并把类型错误转为显式错误结果。"
+      },
+      {
+        "weight": 15,
+        "criterion": "类型错误被隔离后不污染其他版本消息的处理，错误以明确形式返回。",
+        "alternative": "单个消息类型错误不影响其他消息解析。"
+      }
+    ],
+    "fatal": "没有版本号的消息直接按最新格式解析，解析失败再回退到旧格式即可。"
+  },
+  "java-1a374374f9d8fee5": {
+    "points": [
+      {
+        "weight": 45,
+        "criterion": "事务由代理在方法返回后提交，提交发生在方法体之外，因此方法内try-catch捕获不到提交异常。",
+        "alternative": "提交在代理边界执行，方法内代码已结束。"
+      },
+      {
+        "weight": 30,
+        "criterion": "提交异常会外抛给调用方，而不是在方法内被捕获。",
+        "alternative": "异常在代理层抛出并传播到调用方。"
+      },
+      {
+        "weight": 25,
+        "criterion": "方法内try-catch只能捕获方法体执行期间的异常，不能覆盖提交阶段。",
+        "alternative": "try-catch作用域不包含事务提交。"
+      }
+    ],
+    "fatal": "方法内加try-catch包住整个方法就能捕获提交异常。"
+  },
+  "java-0a065887714bdfc5": {
+    "points": [
+      {
+        "weight": 40,
+        "criterion": "在调用方捕获提交阶段抛出的异常，或通过事务同步回调感知提交失败。",
+        "alternative": "调用方处理代理抛出的提交异常，或用TransactionSynchronization回调。"
+      },
+      {
+        "weight": 30,
+        "criterion": "区分业务异常与提交异常，向调用方返回明确的失败响应。",
+        "alternative": "提交失败单独标识为失败结果。"
+      },
+      {
+        "weight": 30,
+        "criterion": "不能把方法正常返回当作事务成功，需以提交结果为准反馈调用方。",
+        "alternative": "方法返回不代表提交成功，需反馈提交失败。"
+      }
+    ],
+    "fatal": "方法正常返回就说明事务成功，提交异常无需反馈给调用方。"
+  },
+  "java-6cc98b85ac18684e": {
+    "points": [
+      {
+        "weight": 35,
+        "criterion": "使用请求标识实现幂等，使重复提交不会产生重复副作用。",
+        "alternative": "以唯一请求ID做幂等键。"
+      },
+      {
+        "weight": 35,
+        "criterion": "提交结果不确定时先查询事务状态或对账确认，再决定是否重试，不能直接重试。",
+        "alternative": "不确定时先确认状态/对账，确认后再重试。"
+      },
+      {
+        "weight": 30,
+        "criterion": "提交报错不等于确定失败，不能据此直接重试。",
+        "alternative": "提交异常可能结果不确定，不能直接重试。"
+      }
+    ],
+    "fatal": "提交报错就说明失败，直接重试即可，返回旧结果就代表第一次成功了。"
+  },
+  "java-e7cbff46ba6f2104": {
+    "points": [
+      {
+        "weight": 50,
+        "criterion": "volatile 只保证引用本身的可见性：发布前的写入对随后读取该引用的线程可见，但引用指向的对象内部多个字段的原地更新不会因此成为一个整体。",
+        "alternative": "volatile 保证的是引用读写的可见性与有序性，不保证对象内部字段更新的原子性。"
+      },
+      {
+        "weight": 50,
+        "criterion": "因此仅保证引用可见时，线程可能读到新引用但对象字段仍处于部分更新状态，即半套值。",
+        "alternative": "引用可见不等于对象内容一致，仍可能出现撕裂读。"
+      }
+    ],
+    "fatal": "只要把引用声明为 volatile，就能保证读到完整的一套新配置。"
+  },
+  "java-3106bea988a99d93": {
+    "points": [
+      {
+        "weight": 50,
+        "criterion": "先构造完整的新配置快照（不可变对象），再通过原子替换引用一次性发布整套配置。",
+        "alternative": "构建完整不可变对象后，用 volatile 引用或 AtomicReference 原子替换。"
+      },
+      {
+        "weight": 50,
+        "criterion": "旧快照被替换后不能立即关闭其连接，需等所有借用者归还、引用计数归零后再关闭。",
+        "alternative": "旧版本资源通过引用计数延迟回收，计数归零才释放连接。"
+      }
+    ],
+    "fatal": "替换引用后立即关闭旧配置的连接，不管是否还有线程在用。"
+  },
+  "java-f982f5644f699628": {
+    "points": [
+      {
+        "weight": 50,
+        "criterion": "旧版本连接资源在引用计数归零时关闭。",
+        "alternative": "借用者全部归还后计数归零即释放旧连接。"
+      },
+      {
+        "weight": 50,
+        "criterion": "若长期不归零，可设借用超时或强制关闭，并让借用者感知失效后重新获取，避免无限占用。",
+        "alternative": "通过超时或强制失效机制回收，借用者检测到失效后重取新版本。"
+      }
+    ],
+    "fatal": "旧连接只要还有人用就永远不能释放，只能等进程重启。"
+  },
+  "java-303f1974674df2e3": {
+    "points": [
+      {
+        "weight": 50,
+        "criterion": "数据库连接通常在事务开启或首次执行 SQL 时从连接池借出。",
+        "alternative": "连接在开启事务或第一次执行 SQL 时获取。"
+      },
+      {
+        "weight": 50,
+        "criterion": "连接直到事务提交或连接归还才释放，因此外部调用期间一直占用。",
+        "alternative": "事务提交或归还连接前连接不会释放，外部调用期间持续持有。"
+      }
+    ],
+    "fatal": "连接是在接口收到请求时就由框架预先借好的，与事务无关。"
+  },
+  "java-48229d50723e911c": {
+    "points": [
+      {
+        "weight": 40,
+        "criterion": "指出应把外部服务调用移出数据库事务，避免在持有数据库连接期间等待外部调用",
+        "alternative": "外部调用不要放在事务内"
+      },
+      {
+        "weight": 30,
+        "criterion": "给出先短事务读取并提交以释放连接、再调用外部服务、最后另开事务更新的分段做法",
+        "alternative": "读事务提交后调外部，再开新事务写"
+      },
+      {
+        "weight": 30,
+        "criterion": "说明最后更新时按版本号校验，冲突则重试或补偿",
+        "alternative": "用乐观锁版本号校验，失败重试或走补偿"
+      }
+    ],
+    "fatal": "外部调用放在事务里最安全，因为能保证数据一致。"
+  },
+  "java-215c7b1a38732c1f": {
+    "points": [
+      {
+        "weight": 35,
+        "criterion": "提出用条件更新按旧值匹配，更新失败即识别数据已变",
+        "alternative": "带旧值条件的update，影响行数为0说明冲突"
+      },
+      {
+        "weight": 25,
+        "criterion": "提出缩小事务范围或对热点行串行化、排队以降低冲突",
+        "alternative": "缩短事务或热点行排队处理"
+      },
+      {
+        "weight": 25,
+        "criterion": "提出必要时改为异步补偿而非同步重试",
+        "alternative": "冲突处理走异步补偿"
+      },
+      {
+        "weight": 15,
+        "criterion": "不把加大重试次数和退避时间当作解决冲突频繁的手段",
+        "alternative": "不主张仅靠增加重试和退避解决"
+      }
+    ],
+    "fatal": "冲突频繁时只要加大重试次数和退避时间就能解决。"
+  },
+  "java-2f1a5ed0619dc7f9": {
+    "points": [
+      {
+        "weight": 40,
+        "criterion": "指出ArrayList等集合非线程安全，多线程并发add会因扩容与size更新竞争导致元素覆盖或丢失",
+        "alternative": "并发add存在扩容和size竞争，会丢元素"
+      },
+      {
+        "weight": 30,
+        "criterion": "说明需改用线程安全集合或使用收集器",
+        "alternative": "用线程安全集合或collect收集器"
+      },
+      {
+        "weight": 30,
+        "criterion": "不认为ArrayList并发add只是变慢而不会丢数据",
+        "alternative": "不否认并发add会丢数据"
+      }
+    ],
+    "fatal": "ArrayList并发add只是变慢，不会丢数据。"
+  },
+  "java-129a026b4aee206e": {
+    "points": [
+      {
+        "weight": 40,
+        "criterion": "提出用collect或reduce做局部累积再合并，避免在forEach里修改外部变量",
+        "alternative": "用collect/reduce局部累积后合并，不在forEach改外部变量"
+      },
+      {
+        "weight": 30,
+        "criterion": "说明收集器为每个线程建立局部容器后再合并",
+        "alternative": "收集器内部每线程局部容器，最后合并"
+      },
+      {
+        "weight": 30,
+        "criterion": "不把用synchronized包住add当作安全且高效的方案",
+        "alternative": "不主张synchronized包add既安全又高效"
+      }
+    ],
+    "fatal": "并行流里用synchronized包住add就能安全且高效。"
+  },
+  "java-07c1c776587aedf2": {
+    "points": [
+      {
+        "weight": 35,
+        "criterion": "指出数据量小、任务拆分与合并开销相对收益过高时并行流比串行慢",
+        "alternative": "小数据量下并行流的拆分/合并成本超过计算收益"
+      },
+      {
+        "weight": 25,
+        "criterion": "指出存在锁竞争、共享可变状态或IO阻塞等场景并行反而更慢",
+        "alternative": "同步块竞争或阻塞IO使并行线程互相等待"
+      },
+      {
+        "weight": 25,
+        "criterion": "指出并行流默认使用ForkJoinPool.commonPool，会与其他并行任务争抢线程、挤占公共池",
+        "alternative": "commonPool是全局共享的，并行流会占用它影响其他任务"
+      },
+      {
+        "weight": 15,
+        "criterion": "指出并行流不一定更快，线程数并非越多越好",
+        "alternative": "并行收益取决于任务可拆分性与CPU核数"
+      }
+    ],
+    "fatal": "并行流一定比串行快，线程越多越好。"
+  },
+  "java-525f5a5143631180": {
+    "points": [
+      {
+        "weight": 50,
+        "criterion": "指出ScheduledExecutorService中周期任务抛出未捕获异常后该任务被取消，后续不再执行",
+        "alternative": "未捕获异常导致周期任务终止，不再被调度"
+      },
+      {
+        "weight": 30,
+        "criterion": "指出需在任务内部捕获异常以保证周期任务继续执行",
+        "alternative": "用try-catch包住任务体防止异常逃逸"
+      },
+      {
+        "weight": 20,
+        "criterion": "指出异常未被捕获时不会只是跳过本次，而是影响后续调度",
+        "alternative": "报错后不是仅跳过这一次"
+      }
+    ],
+    "fatal": "任务报错只会跳过这一次，下一次照常执行。"
+  },
+  "java-0604caf81cec4e44": {
+    "points": [
+      {
+        "weight": 35,
+        "criterion": "指出在任务内用try-catch捕获异常并记录失败信息（日志、失败计数、告警），使任务正常返回以继续下一次调度",
+        "alternative": "捕获异常后记录日志与计数并告警，任务不向外抛异常"
+      },
+      {
+        "weight": 25,
+        "criterion": "指出不能吞掉异常而不记录，需保留失败信息",
+        "alternative": "异常必须被记录而非静默忽略"
+      },
+      {
+        "weight": 20,
+        "criterion": "指出超时场景按业务选择跳过或补跑",
+        "alternative": "超时后根据业务决定丢弃本次或补执行"
+      },
+      {
+        "weight": 20,
+        "criterion": "指出需设置积压上限防止任务堆积",
+        "alternative": "限制待补跑任务数量，避免无限积压"
+      }
+    ],
+    "fatal": "捕获异常后吞掉不记录，任务就能一直跑。"
+  },
+  "java-fc92b59608aa77ea": {
+    "points": [
+      {
+        "weight": 30,
+        "criterion": "指出按时间语义选择固定频率（fixed-rate）或固定延迟（fixed-delay）调度",
+        "alternative": "根据是否需要按固定周期触发选择scheduleAtFixedRate或scheduleWithFixedDelay"
+      },
+      {
+        "weight": 25,
+        "criterion": "指出补跑需设置积压预算（上限），超预算则丢弃或合并",
+        "alternative": "补跑要有积压上限，超出则丢弃或合并任务"
+      },
+      {
+        "weight": 25,
+        "criterion": "指出补跑需保证任务幂等",
+        "alternative": "重复执行补跑任务不能产生重复副作用"
+      },
+      {
+        "weight": 20,
+        "criterion": "指出补跑不是越多越好，需避免无限堆积",
+        "alternative": "不能把所有积压任务全部排队执行"
+      }
+    ],
+    "fatal": "补跑越多越好，积压任务全部排队执行即可。"
+  },
+  "java-0649a2d717ee4cc3": {
+    "points": [
+      {
+        "weight": 45,
+        "criterion": "指出编译期与运行期加载的类版本不一致：编译时针对含该方法的版本，运行时加载的是不含该方法的旧版本，因此类能加载但方法解析失败。",
+        "alternative": "编译依赖的类版本与运行时实际加载的类版本不同，运行时类缺少被调用的方法"
+      },
+      {
+        "weight": 35,
+        "criterion": "指出同名类可能来自不同包或不同签名（如方法参数/返回类型不匹配），导致运行时找不到与调用点匹配的方法。",
+        "alternative": "类路径上存在同名类或方法签名不一致，调用点解析不到对应方法"
+      },
+      {
+        "weight": 20,
+        "criterion": "说明 NoSuchMethodError 发生在方法解析/链接阶段，类本身可加载不代表其方法存在。",
+        "alternative": "类加载成功与方法存在是两回事，方法缺失在链接解析时暴露"
+      }
+    ],
+    "fatal": "类存在就一定能找到方法，报错只是缓存问题。"
+  },
+  "java-2e3b1fb9044630bd": {
+    "points": [
+      {
+        "weight": 30,
+        "criterion": "指出先查看异常栈与类加载器信息，确认抛出异常的类由哪个类加载器加载。",
+        "alternative": "从异常堆栈和类加载器入手定位实际加载的类"
+      },
+      {
+        "weight": 35,
+        "criterion": "指出使用 -verbose:class 或 jcmd 等工具确认运行时实际加载的类来源（jar/路径）。",
+        "alternative": "用 -verbose:class、jcmd VM.class_hierarchy 等确认类实际加载来源"
+      },
+      {
+        "weight": 35,
+        "criterion": "指出检查依赖树与打包清单（如 mvn dependency:tree、jar 内容/清单）以发现重复或冲突的依赖版本。",
+        "alternative": "通过依赖树和打包产物清单排查重复依赖与版本冲突"
+      }
+    ],
+    "fatal": "报错说明代码写错，直接改方法名即可。"
+  },
+  "java-e0b1769bd559c5bb": {
+    "points": [
+      {
+        "weight": 35,
+        "criterion": "指出用依赖管理（如 dependencyManagement/BOM 或版本约束）统一各模块依赖版本。",
+        "alternative": "通过依赖管理机制统一版本并施加版本约束"
+      },
+      {
+        "weight": 35,
+        "criterion": "指出在构建期进行二进制兼容检查或兼容矩阵验证，以发现版本不兼容。",
+        "alternative": "构建阶段运行二进制兼容性检查/兼容矩阵测试"
+      },
+      {
+        "weight": 30,
+        "criterion": "指出必要时采用模块隔离（如独立类加载器或独立进程）避免版本冲突。",
+        "alternative": "通过类加载器隔离或进程隔离解决版本冲突"
+      }
+    ],
+    "fatal": "只要测试通过就说明版本兼容，无需额外检查。"
+  },
+  "java-837f323a75ffd600": {
+    "points": [
+      {
+        "weight": 45,
+        "criterion": "指出请求编号存放在线程本地变量（ThreadLocal）中，异步任务在新线程执行，线程切换后取不到原线程的数据。",
+        "alternative": "数据绑定在原线程的 ThreadLocal 上，子任务运行于新线程无法访问"
+      },
+      {
+        "weight": 30,
+        "criterion": "指出线程池会复用线程，线程本地变量可能残留或错乱，不能依赖其自动传递。",
+        "alternative": "线程池复用线程导致 ThreadLocal 值不随任务正确传递"
+      },
+      {
+        "weight": 25,
+        "criterion": "指出异步任务不会自动继承主线程的线程本地数据，需要显式传递。",
+        "alternative": "子任务需显式传递请求编号，不会自动继承主线程数据"
+      }
+    ],
+    "fatal": "异步任务会自动继承主线程的所有数据。"
+  },
+  "backend-8f4acc804e27e6f6": {
+    "points": [
+      {
+        "weight": 40,
+        "criterion": "提出对请求链路分段埋点或计时，拆解排队、网络、SQL执行、序列化等各段耗时，以确定耗时集中在哪一段",
+        "alternative": "在调用链各环节打点统计耗时，定位慢在哪个阶段"
+      },
+      {
+        "weight": 35,
+        "criterion": "提出结合慢查询日志或SQL执行计划分析数据库侧耗时",
+        "alternative": "查看慢日志、explain执行计划定位SQL瓶颈"
+      },
+      {
+        "weight": 25,
+        "criterion": "先定位具体耗时环节再决定优化手段，而不是直接加机器或加缓存",
+        "alternative": "先测量定位瓶颈，再针对性优化"
+      }
+    ],
+    "fatal": "直接加机器或加缓存即可解决，无需先定位具体耗时环节。"
+  },
+  "backend-88e3766f19f36c4f": {
+    "points": [
+      {
+        "weight": 40,
+        "criterion": "新增结构化金额字段，同时保留旧整数字段并行返回，保证新旧客户端都能读取",
+        "alternative": "新旧字段双写/双返回，客户端按版本兼容读取"
+      },
+      {
+        "weight": 35,
+        "criterion": "统计旧版本客户端调用量，待旧字段调用归零后再下线旧字段",
+        "alternative": "监控旧字段使用情况，确认无调用后移除旧字段"
+      },
+      {
+        "weight": 25,
+        "criterion": "不直接修改原字段类型，避免强制所有客户端同步升级",
+        "alternative": "采用渐进式兼容迁移而非一次性改类型"
+      }
+    ],
+    "fatal": "直接修改金额字段类型，要求所有客户端同步升级即可。"
+  },
+  "backend-898c11e9c4783ca6": {
+    "points": [
+      {
+        "weight": 40,
+        "criterion": "指出读请求未命中缓存时读到数据库旧值，并在写请求更新数据库并删除缓存之后才回填缓存，导致缓存写入旧值形成脏缓存",
+        "alternative": "读请求在写操作删缓存后才把旧数据回填进缓存，造成缓存与库不一致"
+      },
+      {
+        "weight": 35,
+        "criterion": "提出用版本号或延迟双删等补偿手段避免或修复脏缓存",
+        "alternative": "通过版本校验、延迟双删、过期时间等机制保证缓存一致性"
+      },
+      {
+        "weight": 25,
+        "criterion": "不认为先写缓存再写数据库就能避免旧值问题",
+        "alternative": "不主张缓存与数据库双写顺序可消除不一致"
+      }
+    ],
+    "fatal": "先写缓存再写数据库就不会出现缓存旧值。"
+  },
+  "backend-e183d178c641c8a3": {
+    "points": [
+      {
+        "weight": 40,
+        "criterion": "以事件唯一标识建立唯一约束或唯一索引，重复事件命中约束即跳过",
+        "alternative": "用事件ID做幂等键，数据库唯一索引保证只处理一次"
+      },
+      {
+        "weight": 35,
+        "criterion": "积分更新与消费记录在同一事务中提交，保证发放与记录原子一致",
+        "alternative": "发积分和写消费记录放在同一事务内"
+      },
+      {
+        "weight": 25,
+        "criterion": "不依赖消费前先查询是否处理过再发放的方式作为唯一防重手段",
+        "alternative": "不认为先查后发即可可靠避免重复"
+      }
+    ],
+    "fatal": "消费前先查是否处理过再发积分就能可靠避免重复发放。"
+  },
+  "java-deba483192b4dacb": {
+    "points": [
+      {
+        "weight": 35,
+        "criterion": "提交异步任务时对当前上下文（如请求编号）做快照，并将快照随任务一起传递，而不是在执行线程中读取提交线程的上下文。",
+        "alternative": "提交时捕获上下文并包装任务/Runnable/Callable，把请求编号作为任务参数或包装对象字段传入"
+      },
+      {
+        "weight": 30,
+        "criterion": "任务执行前将快照中的请求编号绑定到执行线程的上下文，执行结束后清理或恢复，避免线程复用导致编号残留。",
+        "alternative": "执行前设置MDC/ThreadLocal，finally中清理或恢复旧值"
+      },
+      {
+        "weight": 20,
+        "criterion": "嵌套调用与并行分支各自使用独立快照或作用域，避免共享同一可变上下文导致串号。",
+        "alternative": "每个子任务单独捕获上下文，并行分支不共用同一个ThreadLocal值"
+      },
+      {
+        "weight": 15,
+        "criterion": "指出线程池中设置一次编号不能一直沿用，必须按任务绑定并在结束后清理。",
+        "alternative": "强调线程复用场景下不清理会污染后续任务"
+      }
+    ],
+    "fatal": "在线程池里设置一次请求编号就能一直使用，不需要清理。"
+  },
+  "java-6f53a262d9bb008e": {
+    "points": [
+      {
+        "weight": 35,
+        "criterion": "进入嵌套调用时用作用域保存旧值再设置新值，退出时恢复旧值，而不是直接清空。",
+        "alternative": "使用try/finally保存并恢复MDC或ThreadLocal原值"
+      },
+      {
+        "weight": 30,
+        "criterion": "并行分支各自使用独立作用域或独立上下文副本，互不共享可变值，防止串号。",
+        "alternative": "并行子任务分别捕获并绑定自己的请求编号，不共用同一ThreadLocal实例值"
+      },
+      {
+        "weight": 20,
+        "criterion": "指出子任务结束后直接清空编号会使外层上下文丢失，无法自然恢复。",
+        "alternative": "说明清空而非恢复旧值会破坏外层请求编号"
+      },
+      {
+        "weight": 15,
+        "criterion": "提出用并发测试验证嵌套与并行场景下编号不串。",
+        "alternative": "通过多线程/并发用例断言各分支日志编号正确"
+      }
+    ],
+    "fatal": "子任务结束后直接清空编号，外层自然能恢复。"
+  },
+  "backend-c9bde9950624ba54": {
+    "points": [
+      {
+        "weight": 50,
+        "criterion": "指出客户端超时只表示未收到响应，服务端可能已经成功创建订单。",
+        "alternative": "超时是客户端视角，服务端处理结果未知，可能已落库"
+      },
+      {
+        "weight": 50,
+        "criterion": "指出重试若未携带幂等键，服务端会将其当作新请求再次创建订单，从而产生两笔订单。",
+        "alternative": "缺少幂等标识时重试无法识别为同一请求，导致重复下单"
+      }
+    ],
+    "fatal": "超时就一定没下单成功，重试不会重复。"
+  },
+  "backend-07318bdb43cf1f44": {
+    "points": [
+      {
+        "weight": 50,
+        "criterion": "使用创建时间加主键组成稳定复合排序，避免仅按创建时间排序时相同时间值导致顺序不稳定。",
+        "alternative": "排序键为(created_at, id)且方向一致"
+      },
+      {
+        "weight": 50,
+        "criterion": "用游标记录上一页末尾的排序键值，下一页查询只取严格小于该值的记录。",
+        "alternative": "基于上一页最后一条的创建时间和主键作为游标条件继续查询"
+      }
+    ],
+    "fatal": "用页码翻页，新数据插入后整体后移，不会导致重复或漏数据。"
+  },
+  "backend-ca552f9e04dd1012": {
+    "points": [
+      {
+        "weight": 35,
+        "criterion": "按订单号拉取预扣流水与订单状态，逐笔比对冻结量、扣减量和释放量",
+        "alternative": "以订单号为键关联预扣记录与订单，核对冻结、扣减、释放三类数量"
+      },
+      {
+        "weight": 35,
+        "criterion": "差异单进入人工核对",
+        "alternative": "比对不一致的订单交由人工复核处理"
+      },
+      {
+        "weight": 30,
+        "criterion": "对差异进行幂等回补",
+        "alternative": "按差异结果做幂等补偿，重复执行不产生重复扣减或回补"
+      }
+    ],
+    "fatal": "超卖说明预扣没生效，直接按订单数补库存即可。"
+  },
+  "backend-225ad69734151582": {
+    "points": [
+      {
+        "weight": 30,
+        "criterion": "用互斥锁或单飞合并重建，避免同一热点键并发回源",
+        "alternative": "对缓存重建加互斥或请求合并，同一键只允许一个回源"
+      },
+      {
+        "weight": 25,
+        "criterion": "过期时间加随机抖动，避免集中到期",
+        "alternative": "TTL 增加随机偏移，打散过期时间"
+      },
+      {
+        "weight": 25,
+        "criterion": "设旧值最长可容忍时长，限制旧数据时间",
+        "alternative": "规定旧缓存可继续使用的最大时长"
+      },
+      {
+        "weight": 20,
+        "criterion": "超过可容忍时长则降级或限流",
+        "alternative": "旧值超时后走降级返回或对回源限流"
+      }
+    ],
+    "fatal": "缓存过期就全部穿透到数据库，靠数据库扛住流量。"
+  },
+  "backend-a1dc44dbf683e03f": {
+    "points": [
+      {
+        "weight": 25,
+        "criterion": "先定义状态机与不可逆节点",
+        "alternative": "明确订单与仓库状态流转及不可逆的状态节点"
+      },
+      {
+        "weight": 25,
+        "criterion": "取消后向仓库发补偿指令并记录流水",
+        "alternative": "订单取消后发送补偿/拦截指令，并留存操作流水"
+      },
+      {
+        "weight": 25,
+        "criterion": "仓库已发货则转人工或逆向物流处理",
+        "alternative": "已发货场景走人工介入或退货逆向物流"
+      },
+      {
+        "weight": 25,
+        "criterion": "定时对账兜底收敛状态",
+        "alternative": "通过定时对账发现并修正不一致状态"
+      }
+    ],
+    "fatal": "订单取消是最终状态，仓库必须无条件拦截发货。"
+  },
+  "backend-a29140dfe6dc7ccc": {
+    "points": [
+      {
+        "weight": 25,
+        "criterion": "先双写并回填存量数据",
+        "alternative": "新老库同时写入，并迁移历史数据"
+      },
+      {
+        "weight": 25,
+        "criterion": "按商家维度校验数据一致后灰度切读",
+        "alternative": "以商家为粒度核对一致，再逐步切换读流量"
+      },
+      {
+        "weight": 25,
+        "criterion": "保留旧库回切开关",
+        "alternative": "保留可切回旧库的开关"
+      },
+      {
+        "weight": 25,
+        "criterion": "失败按流水补偿",
+        "alternative": "迁移或切换失败时依据流水做补偿"
+      }
+    ],
+    "fatal": "停服全量导出导入，切完再恢复服务。"
+  },
+  "backend-87c39470f73a1889": {
+    "points": [
+      {
+        "weight": 40,
+        "criterion": "指出聚合接口的延迟由各依赖并行请求的最大值决定，需按最大值分布估算尾部延迟，而非按平均值估算",
+        "alternative": "并行取最大值的分布估算尾延迟"
+      },
+      {
+        "weight": 30,
+        "criterion": "提出用真实链路采样数据校准估算结果",
+        "alternative": "以线上真实调用链采样校准模型"
+      },
+      {
+        "weight": 30,
+        "criterion": "指出下游故障或慢请求的相关性会进一步放大尾延迟，需纳入考虑",
+        "alternative": "考虑依赖间故障相关性对尾延迟的放大"
+      }
+    ],
+    "fatal": "依赖越多平均延迟越低，因为可以并行。"
+  },
+  "backend-3e349dc827b8d52d": {
+    "points": [
+      {
+        "weight": 30,
+        "criterion": "先界定冲突语义，明确哪些修改构成冲突",
+        "alternative": "先定义冲突判定规则"
+      },
+      {
+        "weight": 40,
+        "criterion": "用版本向量或操作日志检测并发修改",
+        "alternative": "通过版本向量/操作日志识别并发编辑"
+      },
+      {
+        "weight": 30,
+        "criterion": "可自动合并的按规则合并，其余交人工决策",
+        "alternative": "能自动合并的自动合并，无法自动合并的由人工处理"
+      }
+    ],
+    "fatal": "断网后以最后修改时间为准，直接覆盖另一方的修改。"
+  },
+  "backend-90ce9685e277b9be": {
+    "points": [
+      {
+        "weight": 30,
+        "criterion": "服务端支持Range请求，返回206状态码与Content-Range响应头",
+        "alternative": "支持Range并返回206及Content-Range"
+      },
+      {
+        "weight": 30,
+        "criterion": "用ETag或Last-Modified标识文件版本",
+        "alternative": "以ETag或Last-Modified作为版本标识"
+      },
+      {
+        "weight": 40,
+        "criterion": "续传时用If-Range校验版本，版本不符则返回200全量重传",
+        "alternative": "通过If-Range校验，不匹配时回退为200全量响应"
+      }
+    ],
+    "fatal": "服务端只要支持Range就一定能安全续传，无需校验文件版本。"
+  },
+  "backend-8657ee65813bc134": {
+    "points": [
+      {
+        "weight": 35,
+        "criterion": "约定不传参数表示不过滤",
+        "alternative": "缺省参数视为无筛选条件"
+      },
+      {
+        "weight": 35,
+        "criterion": "约定空列表表示匹配空集并返回空结果",
+        "alternative": "空列表视为筛选条件为空集，结果为空"
+      },
+      {
+        "weight": 30,
+        "criterion": "在文档与接口契约中写明该区别，并对旧客户端升级或加开关兼容",
+        "alternative": "写入接口契约并处理旧客户端兼容"
+      }
+    ],
+    "fatal": "空列表和不传参数都表示不过滤，两者没有区别。"
+  },
+  "backend-80f0470dccb454b5": {
+    "points": [
+      {
+        "weight": 35,
+        "criterion": "指出CPU使用率低不能排除作业影响，需排查非CPU类共享资源瓶颈",
+        "alternative": "CPU不高不代表作业无影响，需看其他共享资源"
+      },
+      {
+        "weight": 35,
+        "criterion": "定位存储等待（I/O）、锁竞争、连接占用等共享瓶颈",
+        "alternative": "对齐磁盘I/O等待、数据库锁、连接池占用等指标"
+      },
+      {
+        "weight": 30,
+        "criterion": "通过逐项限制作业（如限流、降并发、错峰）验证瓶颈归属",
+        "alternative": "对作业逐项施加限制并观察线上请求是否恢复，以验证因果"
+      }
+    ],
+    "fatal": "只看CPU使用率，认为CPU不高就不是作业导致的。"
+  },
+  "backend-33cc311e5e635c14": {
+    "points": [
+      {
+        "weight": 35,
+        "criterion": "分析订单与履约之间的变更耦合程度，判断是否频繁联动修改",
+        "alternative": "评估两侧需求变更是否经常同时影响对方"
+      },
+      {
+        "weight": 35,
+        "criterion": "明确数据所有权归属，判断哪些数据应由哪一侧独占写入",
+        "alternative": "梳理数据归属与写入方，避免双方共写同一数据"
+      },
+      {
+        "weight": 30,
+        "criterion": "评估事务边界与跨库事务、同步调用依赖，控制拆分后的同步依赖",
+        "alternative": "检查拆分是否引入跨库事务或同步调用，并限制其范围"
+      }
+    ],
+    "fatal": "只要表不同就认为可以拆，忽略跨库事务和同步调用。"
+  },
+  "backend-5a18a9b35f85ded6": {
+    "points": [
+      {
+        "weight": 40,
+        "criterion": "以支付方交易时间与订单创建时间比较判断真实支付先后",
+        "alternative": "用支付平台记录的交易时间对比订单创建时间确定真实顺序"
+      },
+      {
+        "weight": 30,
+        "criterion": "回调到达时间仅作参考，不能作为判断支付先后的依据",
+        "alternative": "回调到达时间不代表支付发生时间"
+      },
+      {
+        "weight": 30,
+        "criterion": "关闭前查询支付方状态，若已支付则拒绝关闭",
+        "alternative": "关单前向支付方确认状态，已支付则放弃关闭"
+      }
+    ],
+    "fatal": "回调先到就说明支付在前，按到达时间判断顺序即可。"
+  },
+  "backend-e51680c8cb7527b4": {
+    "points": [
+      {
+        "weight": 35,
+        "criterion": "关闭前复查支付状态",
+        "alternative": "关单前再次查询支付方或本地支付状态"
+      },
+      {
+        "weight": 35,
+        "criterion": "使用条件更新，仅当状态仍为待支付时置为关闭，更新影响行数为0则放弃",
+        "alternative": "以状态为条件的更新语句关单，影响行数为0则不关单"
+      },
+      {
+        "weight": 30,
+        "criterion": "支付回调按幂等处理",
+        "alternative": "回调重复到达时保证幂等，不重复处理"
+      }
+    ],
+    "fatal": "查到未支付就直接关单，不校验状态是否被并发修改。"
+  },
+  "backend-35b11f822a359d0b": {
+    "points": [
+      {
+        "weight": 30,
+        "criterion": "先确认日志时间戳的来源，区分是应用生成、日志采集端还是其他环节打的时间戳，再判断时间异常发生在哪一层。",
+        "alternative": "先核对时间戳由谁生成、在哪一层记录"
+      },
+      {
+        "weight": 30,
+        "criterion": "跨机场景排查各主机之间的 NTP 时钟偏移，同机场景排查系统时钟回拨（如 NTP 校时、手动改时间）。",
+        "alternative": "跨机查 NTP 偏移，同机查时钟回拨"
+      },
+      {
+        "weight": 25,
+        "criterion": "测量请求耗时改用单调时钟（如 monotonic clock），避免受系统墙上时钟调整影响。",
+        "alternative": "耗时统计使用不受时钟回拨影响的单调时钟"
+      },
+      {
+        "weight": 15,
+        "criterion": "记录请求 ID 串联同一请求的日志，便于定位两次日志的对应关系。",
+        "alternative": "用 trace/request ID 关联日志"
+      }
+    ],
+    "fatal": "结束时间早于开始时间说明代码逻辑有 bug，应直接检查业务代码。"
+  },
+  "backend-e3d4844f2ef7d856": {
+    "points": [
+      {
+        "weight": 35,
+        "criterion": "改为异步导出：接口立即返回任务 ID，后台分批读取数据并写入文件存储，完成后通知用户下载。",
+        "alternative": "提交导出任务后立即返回任务标识，后台分批生成文件并通知下载"
+      },
+      {
+        "weight": 25,
+        "criterion": "后台按批读取数据，避免一次性加载几十万条记录到内存或单次长查询。",
+        "alternative": "分页/分批查询写入，控制单批数据量"
+      },
+      {
+        "weight": 20,
+        "criterion": "限制导出并发数与单次导出量，防止大量导出任务压垮数据库或存储。",
+        "alternative": "对并发导出任务和单次导出条数做限流/配额"
+      },
+      {
+        "weight": 20,
+        "criterion": "导出结果写入文件存储（如对象存储）供下载，而不是在接口响应中直接返回全部数据。",
+        "alternative": "生成文件后存到对象存储/文件服务再提供下载链接"
+      }
+    ],
+    "fatal": "把接口超时时间调大就能解决几十万条记录的导出问题。"
+  },
+  "backend-411b013b8adc6d78": {
+    "points": [
+      {
+        "weight": 35,
+        "criterion": "每层重试会相乘放大：三层各重试两次时，一次请求最多产生 2×2×2=8 次调用。",
+        "alternative": "多层重试次数相乘，三层各重试两次最多放大到 8 倍"
+      },
+      {
+        "weight": 25,
+        "criterion": "重试叠加超时等待与排队，会进一步放大请求量并导致雪崩。",
+        "alternative": "重试与超时、排队叠加造成级联放大和雪崩"
+      },
+      {
+        "weight": 20,
+        "criterion": "设置全局重试预算，限制整条调用链的总重试次数。",
+        "alternative": "用全局重试预算/重试配额控制总重试量"
+      },
+      {
+        "weight": 20,
+        "criterion": "仅在最外层重试，并加入随机退避（jitter）避免重试风暴。",
+        "alternative": "只由最外层统一重试，重试间隔加随机抖动"
+      }
+    ],
+    "fatal": "每层重试两次只是线性增加，不会造成请求量放大。"
+  },
+  "backend-b07db5c77baf6706": {
+    "points": [
+      {
+        "weight": 30,
+        "criterion": "以账期加唯一约束或分布式锁保证同一账期只有一个实例执行结算，实现互斥。",
+        "alternative": "用账期唯一键或分布式锁保证同一账期互斥执行"
+      },
+      {
+        "weight": 25,
+        "criterion": "结算结果带版本号幂等写入，重复执行不会产生多份有效结果。",
+        "alternative": "结果按版本号做幂等写入，重复提交不覆盖为多份有效数据"
+      },
+      {
+        "weight": 25,
+        "criterion": "节点使用租约并续期，节点退出后租约过期由其他节点接管。",
+        "alternative": "通过租约续期实现故障接管，租约到期后其他节点可接手"
+      },
+      {
+        "weight": 20,
+        "criterion": "接管节点先校验已提交状态，避免重复结算。",
+        "alternative": "接管前检查该账期是否已提交结果"
+      }
+    ],
+    "fatal": "两个实例同时结算没关系，最后覆盖写入的结果就是正确的。"
+  },
+  "backend-7f4ff7ff30e2d6f9": {
+    "points": [
+      {
+        "weight": 40,
+        "criterion": "按事件版本号或序号判断事件先后，识别退款通知先于支付通知属于乱序到达",
+        "alternative": "用事件序号/版本号排序，发现退款事件早于支付事件"
+      },
+      {
+        "weight": 35,
+        "criterion": "将乱序到达的退款事件暂存或挂起，待支付事件到达后再按合法状态迁移表推进订单状态",
+        "alternative": "先缓存退款事件，支付到达后按状态机顺序处理"
+      },
+      {
+        "weight": 25,
+        "criterion": "依据合法状态迁移表校验状态变更，拒绝或延后不合法的状态跳转",
+        "alternative": "用状态机约束迁移，非法迁移不执行"
+      }
+    ],
+    "fatal": "收到退款就直接把订单标为已退款，忽略后续支付通知。"
+  },
+  "backend-67cc6dcbcd778b9d": {
+    "points": [
+      {
+        "weight": 40,
+        "criterion": "定位到循环内逐项查询数据库是查询次数过多的原因",
+        "alternative": "识别出 N+1 查询问题"
+      },
+      {
+        "weight": 35,
+        "criterion": "按主键批量读取相关数据，减少数据库查询次数",
+        "alternative": "用 IN 批量查询或一次批量拉取替代逐条查询"
+      },
+      {
+        "weight": 25,
+        "criterion": "在内存中聚合批量结果并组装列表，避免循环内查库",
+        "alternative": "批量结果在应用层按主键映射组装"
+      }
+    ],
+    "fatal": "把循环查询改成并行查询，认为并发就能解决查询次数问题。"
+  },
+  "backend-898aa288cbc4dd42": {
+    "points": [
+      {
+        "weight": 40,
+        "criterion": "写入后记录或传播复制位置（如位点、LSN）或会话标记，标识该用户已写入",
+        "alternative": "写后记录复制进度或打会话标记"
+      },
+      {
+        "weight": 35,
+        "criterion": "读请求按复制进度路由，仅当从库已追平到该位置时才从从库读",
+        "alternative": "根据复制位点判断从库是否已同步再路由读请求"
+      },
+      {
+        "weight": 25,
+        "criterion": "复制进度未追平或超时则回退到主库读取",
+        "alternative": "从库未同步时读主库，超时回退主库"
+      }
+    ],
+    "fatal": "所有读都走主库，认为这样最简单且没有代价。"
+  },
+  "backend-e18de101f5eae437": {
+    "points": [
+      {
+        "weight": 40,
+        "criterion": "用路由版本标识新旧分片归属，切换前旧分片继续接单、新分片不接单",
+        "alternative": "通过路由版本控制写入目标，切换前只由旧分片接单"
+      },
+      {
+        "weight": 35,
+        "criterion": "设置写入屏障阻止迁移期间新旧分片同时接受写入",
+        "alternative": "迁移期间对写入加屏障，保证同一租户只有一个写入方"
+      },
+      {
+        "weight": 25,
+        "criterion": "追平增量数据后原子切换路由版本，使新分片接管写入",
+        "alternative": "增量追平后一次性切换路由，完成写入方转移"
+      }
+    ],
+    "fatal": "迁移期间新旧分片同时接受写入，靠事后对账合并。"
+  },
+  "backend-f9640f4fb6eb6e5c": {
+    "points": [
+      {
+        "weight": 35,
+        "criterion": "提出设置中间态（如支付中/待确认）并限时重查支付方，而不是仅依赖回调",
+        "alternative": "引入待确认状态，超时后主动查询支付结果"
+      },
+      {
+        "weight": 30,
+        "criterion": "明确超时未确认则关单，确认已付则转已支付或退款",
+        "alternative": "查单结果为未支付则关闭订单，已支付则标记已支付或发起退款"
+      },
+      {
+        "weight": 35,
+        "criterion": "支付方长期不可用时转人工对账兜底",
+        "alternative": "长期无法查询时进入人工对账/补偿流程"
+      }
+    ]
+  },
+  "backend-9bbf9a90262388d0": {
+    "points": [
+      {
+        "weight": 50,
+        "criterion": "指出所有点赞更新同一条计数记录，行锁使并发更新串行化",
+        "alternative": "热点行被并发更新，行锁导致更新排队"
+      },
+      {
+        "weight": 50,
+        "criterion": "指出热点集中在这一行导致锁等待",
+        "alternative": "锁竞争集中在同一行记录上"
+      }
+    ]
+  },
+  "backend-0d7d920c3c98068e": {
+    "points": [
+      {
+        "weight": 35,
+        "criterion": "按用户或哈希分桶写入多个计数行",
+        "alternative": "将计数拆分为多个分桶行，按用户或哈希路由写入"
+      },
+      {
+        "weight": 25,
+        "criterion": "展示时汇总各桶",
+        "alternative": "读取时聚合所有分桶计数"
+      },
+      {
+        "weight": 40,
+        "criterion": "定时用明细表重算校准，增量与汇总对账防漏计",
+        "alternative": "定期基于明细重算并核对增量与汇总，防止漏计"
+      }
+    ]
+  },
+  "backend-3a500c07e717c7c7": {
+    "points": [
+      {
+        "weight": 30,
+        "criterion": "事件先留痕去重",
+        "alternative": "点赞事件先持久化并做幂等去重"
+      },
+      {
+        "weight": 30,
+        "criterion": "实时增量写分桶，定期按明细重算覆盖",
+        "alternative": "实时写入分桶增量，定时用明细重算结果覆盖"
+      },
+      {
+        "weight": 40,
+        "criterion": "重算窗口与实时写入以水位线切分，避免重复或遗漏",
+        "alternative": "用水位线划分重算与实时写入范围，保证不重不漏"
+      }
+    ]
+  },
+  "backend-896e96a93f69e03e": {
+    "points": [
+      {
+        "weight": 50,
+        "criterion": "明确回答文件名相同不能说明内容相同，文件名只是标签，不同内容可以同名。",
+        "alternative": "不能，文件名相同不代表内容相同。"
+      },
+      {
+        "weight": 30,
+        "criterion": "指出相同内容也可以使用不同文件名，因此不能仅凭文件名判断内容是否一致。",
+        "alternative": "内容相同但文件名可以不同。"
+      },
+      {
+        "weight": 20,
+        "criterion": "说明应通过内容摘要与文件大小比较，摘要相同后再逐字节比对确认内容一致。",
+        "alternative": "用哈希值加大小校验，哈希一致再逐字节比较。"
+      }
+    ],
+    "fatal": "文件名相同就说明内容相同，可以直接复用同一份文件。"
+  },
+  "backend-e5f9a4736c1c29be": {
+    "points": [
+      {
+        "weight": 40,
+        "criterion": "按内容摘要只存一份物理文件，实现相同附件复用。",
+        "alternative": "以内容哈希为键存储唯一物理文件。"
+      },
+      {
+        "weight": 35,
+        "criterion": "为每个用户或业务单独建立引用记录，保留独立引用关系。",
+        "alternative": "每个上传方各自保存一条指向物理文件的引用记录。"
+      },
+      {
+        "weight": 25,
+        "criterion": "删除时只删除引用记录，引用归零后再延迟回收物理文件。",
+        "alternative": "先删引用，引用计数为0后延迟清理物理文件。"
+      }
+    ],
+    "fatal": "只要有人删除就立刻删物理文件，其他引用会失效。"
+  },
+  "backend-c6073f95f0f54489": {
+    "points": [
+      {
+        "weight": 30,
+        "criterion": "按文件标识串行更新引用计数，避免并发删除与新增引用导致计数不一致。",
+        "alternative": "对同一文件标识加锁或串行化引用更新。"
+      },
+      {
+        "weight": 25,
+        "criterion": "引用归零时先标记待回收，而不是立即删除物理文件。",
+        "alternative": "计数为0先置为待回收状态。"
+      },
+      {
+        "weight": 25,
+        "criterion": "回收前持锁再次检查引用为零，才原子切换为删除中，并阻止新增绑定旧对象。",
+        "alternative": "删除前加锁复核引用为0并原子置删除中，禁止新引用指向旧对象。"
+      },
+      {
+        "weight": 20,
+        "criterion": "新引用改用新版本，回收任务只删除旧版本。",
+        "alternative": "新增引用绑定新版本文件，回收只处理旧版本。"
+      }
+    ],
+    "fatal": "计数不一致时直接删除文件，因为计数一定是对的。"
+  },
+  "backend-ea6fe442821dfcc9": {
+    "points": [
+      {
+        "weight": 45,
+        "criterion": "指出通知多为即时推送且不持久化，断线期间产生的消息没有被存储。",
+        "alternative": "通知是即时推送、未落库，断线期间消息丢失。"
+      },
+      {
+        "weight": 35,
+        "criterion": "说明重连后服务端无从得知客户端缺少哪几条消息，因此无法自动补齐。",
+        "alternative": "服务端不知道客户端漏了哪些通知，无法补发。"
+      },
+      {
+        "weight": 20,
+        "criterion": "明确回答重连无法自动补齐断线期间漏掉的通知。",
+        "alternative": "不能自动补齐。"
+      }
+    ],
+    "fatal": "重连后服务端会自动把断线期间的消息全部重发一遍。"
+  },
+  "backend-8e2bbfbb55ff145e": {
+    "points": [
+      {
+        "weight": 35,
+        "criterion": "服务端为每条消息分配单调递增序号并持久化，客户端记录已确认的最大序号",
+        "alternative": "服务端维护递增消息ID/偏移量并落盘，客户端保存已处理到的最大ID"
+      },
+      {
+        "weight": 35,
+        "criterion": "重连后客户端上报已确认的最大序号，服务端只补发该序号之后的缺失区间",
+        "alternative": "按客户端游标/offset拉取增量，仅返回游标之后的消息"
+      },
+      {
+        "weight": 30,
+        "criterion": "客户端按序号去重并有序应用，避免重复或乱序",
+        "alternative": "客户端以消息ID幂等处理，重复消息丢弃"
+      }
+    ],
+    "fatal": "客户端重连后从第一条消息开始全部重放一遍即可。"
+  },
+  "backend-085d98ddf896b3ca": {
+    "points": [
+      {
+        "weight": 35,
+        "criterion": "保留期外的消息无法补发，需拉取最新快照重建状态",
+        "alternative": "超出保留窗口的增量不可恢复，只能以全量快照恢复"
+      },
+      {
+        "weight": 35,
+        "criterion": "快照携带水位序号，之后从该水位按序号补发增量",
+        "alternative": "快照带offset/版本号，增量从该位置续传"
+      },
+      {
+        "weight": 30,
+        "criterion": "快照拉取期间的新消息暂存队列或由客户端按序号去重，不丢弃",
+        "alternative": "期间增量缓存待快照应用后回放，或客户端幂等去重"
+      }
+    ],
+    "fatal": "快照拉取期间的新消息直接丢弃，等下次断线再补。"
+  },
+  "backend-e28682992e1edcbe": {
+    "points": [
+      {
+        "weight": 40,
+        "criterion": "轮询只决定新连接落到哪台实例，不决定已有连接上的请求去向",
+        "alternative": "负载均衡在连接建立时选后端，连接建立后请求不再重新选"
+      },
+      {
+        "weight": 35,
+        "criterion": "长连接一旦建立就持续复用，请求全部走原连接",
+        "alternative": "HTTP/2、gRPC等长连接复用同一TCP连接发送多个请求"
+      },
+      {
+        "weight": 25,
+        "criterion": "请求分布由连接分布决定，连接数不均导致请求量偏斜",
+        "alternative": "流量按连接数而非请求数分配，故实例间请求量可差十倍"
+      }
+    ],
+    "fatal": "轮询连接就等于轮询请求，所以流量必然均匀。"
+  },
+  "backend-3273c4c2e3399628": {
+    "points": [
+      {
+        "weight": 35,
+        "criterion": "限制连接寿命并定期重建，使新连接重新经负载均衡分配",
+        "alternative": "设置连接最大存活时间/空闲超时，强制重连以重新均衡"
+      },
+      {
+        "weight": 35,
+        "criterion": "按请求数调度或限制单连接在途请求数，避免少数连接独占流量",
+        "alternative": "服务端按请求计数做负载均衡，或设置单连接并发上限/限流"
+      },
+      {
+        "weight": 30,
+        "criterion": "仅扩容不能自动均衡已有长连接，需主动处理存量连接",
+        "alternative": "扩容后旧连接仍指向原实例，必须配合连接重建或请求级调度"
+      }
+    ],
+    "fatal": "只要扩容就能自动均衡，无需处理已有长连接。"
+  },
+  "backend-1bb8fcda7f473593": {
+    "points": [
+      {
+        "weight": 40,
+        "criterion": "新节点上线时先以较低权重接入，而不是直接给满权重",
+        "alternative": "灰度放量、逐步加权重"
+      },
+      {
+        "weight": 30,
+        "criterion": "按连接寿命或连接建立过程逐步提高权重，避免冷启动瞬间打满",
+        "alternative": "按连接存活时间分批放量"
+      },
+      {
+        "weight": 30,
+        "criterion": "观察延迟、错误率和在途数等指标，稳定后再提高权重",
+        "alternative": "监控响应时间、失败率、并发在途请求数后放量"
+      }
+    ],
+    "fatal": "新节点一上线就给满权重，因为规格相同不会过载。"
+  },
+  "backend-56ea40d6994f0319": {
+    "points": [
+      {
+        "weight": 50,
+        "criterion": "数据库提交与消息发送是两个独立操作，二者之间不存在原子性",
+        "alternative": "写库和发消息分属两个系统，无法同时成功"
+      },
+      {
+        "weight": 50,
+        "criterion": "双写窗口出现在数据库提交之后、消息发送之前，进程崩溃或发送失败会导致通知丢失",
+        "alternative": "提交成功后发送前宕机或发送失败即丢失通知"
+      }
+    ],
+    "fatal": "订单写成功就说明通知一定发出去了。"
+  },
+  "backend-8b1c31d2be57ae3a": {
+    "points": [
+      {
+        "weight": 40,
+        "criterion": "订单与本地消息表在同一数据库事务中写入，保证业务与待发消息一致",
+        "alternative": "本地消息表/事务消息与订单同事务落库"
+      },
+      {
+        "weight": 30,
+        "criterion": "后台任务扫描未发送记录并重投，实现最终送达",
+        "alternative": "定时任务补偿重发未发送消息"
+      },
+      {
+        "weight": 30,
+        "criterion": "消费端按业务键做幂等处理，并配合限速与积压监控",
+        "alternative": "消费去重保证幂等，限流并监控消息积压"
+      }
+    ],
+    "fatal": "先发消息再写订单，失败就重试即可保证通知送达。"
+  },
+  "backend-603fca09ede6a0a8": {
+    "points": [
+      {
+        "weight": 40,
+        "criterion": "明确回答会：旧事件晚到会覆盖或回退新状态",
+        "alternative": "会，乱序重放旧事件导致状态回退"
+      },
+      {
+        "weight": 30,
+        "criterion": "按版本号或时间戳比较，丢弃过期事件",
+        "alternative": "用版本号/时间戳判断新旧，忽略旧事件"
+      },
+      {
+        "weight": 30,
+        "criterion": "针对积压采取限速、分批消费或监控积压量等控制手段",
+        "alternative": "限流消费、监控积压并分批处理"
+      }
+    ],
+    "fatal": "重放旧事件不会影响状态，因为消息按顺序到达。"
+  },
+  "backend-0ce17ef2652fe93b": {
+    "points": [
+      {
+        "weight": 40,
+        "criterion": "递增只保证单调性，不保证连续性，即相邻已分配号之间可以存在未使用的号。",
+        "alternative": "递增是单调而非连续，号与号之间允许有空洞。"
+      },
+      {
+        "weight": 30,
+        "criterion": "预分配号段未用完即回滚或节点退出丢弃本地号段，会留下未使用的号形成空洞。",
+        "alternative": "号段预分配后未全部使用就作废或节点下线，导致号段内号码缺失。"
+      },
+      {
+        "weight": 30,
+        "criterion": "并发分配乱序也会造成空洞。",
+        "alternative": "多实例并发取号顺序交错，导致部分号未被使用。"
+      }
+    ],
+    "fatal": "递增就说明每个号都被用过，所以不会出现空洞。"
+  },
+  "backend-add5a695f063b081": {
+    "points": [
+      {
+        "weight": 40,
+        "criterion": "采用号段预分配：分配服务一次发放一批号，实例在本地递增使用。",
+        "alternative": "批量取号，一次申请一段号码在本地消费。"
+      },
+      {
+        "weight": 30,
+        "criterion": "实例本地号段快用完时再向分配服务续租下一段，从而减少远程调用次数。",
+        "alternative": "本地号段将耗尽时异步申请下一段，降低调用频率。"
+      },
+      {
+        "weight": 30,
+        "criterion": "减少分配服务调用次数的方式是批量预分配而非每次生成一个号都远程调用。",
+        "alternative": "通过一次取一批号替代逐号远程请求。"
+      }
+    ],
+    "fatal": "每次生成一个号都调用分配服务，这样最省事也最准确。"
+  },
+  "backend-e149017baeb11c5d": {
+    "points": [
+      {
+        "weight": 40,
+        "criterion": "严格连续需要串行确认，吞吐低且单点故障即中断，与多实例高可用存在冲突。",
+        "alternative": "保证严格连续要串行化确认，性能受限且故障时无法继续发号。"
+      },
+      {
+        "weight": 30,
+        "criterion": "高可用方案允许出现空洞。",
+        "alternative": "追求高可用时需接受号码不连续。"
+      },
+      {
+        "weight": 30,
+        "criterion": "应按业务约束选择：对账类等可接受空洞并记录作废号。",
+        "alternative": "根据业务是否容忍空洞决定，可记录作废号以便对账。"
+      }
+    ],
+    "fatal": "既要严格连续又要多实例高可用，两者可以同时满足。"
+  },
+  "backend-7c02777a641ce245": {
+    "points": [
+      {
+        "weight": 40,
+        "criterion": "缓存全空时所有请求未命中，并发回源同一热点键。",
+        "alternative": "缓存为空导致请求全部穿透到存储，多个请求同时加载同一热点数据。"
+      },
+      {
+        "weight": 30,
+        "criterion": "并发回源使存储承受瞬时集中压力，形成缓存击穿式雪崩。",
+        "alternative": "大量请求同时访问存储造成瞬时压力，即缓存击穿/雪崩。"
+      },
+      {
+        "weight": 30,
+        "criterion": "首波请求集中访问存储的原因是缓存未命中后的回源，而非缓存为空只让请求变慢。",
+        "alternative": "缓存为空会增加存储访问量，不只是增加延迟。"
+      }
+    ],
+    "fatal": "缓存为空只会让请求变慢，不会增加存储压力。"
+  },
+  "backend-d1680e372b40fe8d": {
+    "points": [
+      {
+        "weight": 40,
+        "criterion": "按历史访问频率（热度）排序挑选预热数据，优先预热高频热点键",
+        "alternative": "依据历史访问量/热点排行选择预热对象"
+      },
+      {
+        "weight": 30,
+        "criterion": "考虑近期时效性，优先选择近期仍被访问的数据",
+        "alternative": "结合最近访问时间或近期访问趋势筛选"
+      },
+      {
+        "weight": 30,
+        "criterion": "按缓存容量控制预热总量，避免挤占在线缓存",
+        "alternative": "根据缓存容量限制预热数据量，防止影响在线请求"
+      }
+    ],
+    "fatal": "把所有数据都预热一遍，缓存够大就行。"
+  },
+  "backend-ba5113b97fac4c5e": {
+    "points": [
+      {
+        "weight": 35,
+        "criterion": "分批限速预热，避免一次性全量并发灌入",
+        "alternative": "分批次、限流方式执行预热"
+      },
+      {
+        "weight": 35,
+        "criterion": "根据存储负载反馈动态降速或暂停预热",
+        "alternative": "监控存储负载并据此调整预热速率或暂停"
+      },
+      {
+        "weight": 30,
+        "criterion": "避开在线高峰，使用低优先级队列执行预热",
+        "alternative": "在低峰期执行，或通过低优先级任务队列运行"
+      }
+    ],
+    "fatal": "预热越快越好，直接全量并发灌入缓存。"
+  },
+  "backend-91b36574229c6978": {
+    "points": [
+      {
+        "weight": 40,
+        "criterion": "识别取消状态已置成功但占用记录仍存在的记录，说明归还步骤缺失或失败",
+        "alternative": "找出取消单状态为成功而资源占用记录未释放的不一致数据"
+      },
+      {
+        "weight": 60,
+        "criterion": "按取消单与占用记录的关联键进行比对，找出不一致记录",
+        "alternative": "通过取消单与占用记录的关联字段做关联比对定位差异"
+      }
+    ],
+    "fatal": "取消成功就说明资源一定已归还，无需再查。"
+  },
+  "backend-f3c349dc2727f4f1": {
+    "points": [
+      {
+        "weight": 40,
+        "criterion": "用条件更新把占用记录从已占用改为已归还，仅当更新影响一行时才执行归还",
+        "alternative": "通过带状态条件的更新（已占用→已归还）并检查影响行数为1来保证只归还一次"
+      },
+      {
+        "weight": 30,
+        "criterion": "写唯一流水号防止重复归还",
+        "alternative": "记录唯一流水号/幂等键以去重"
+      },
+      {
+        "weight": 30,
+        "criterion": "修复任务重复执行时不会多次归还资源",
+        "alternative": "通过条件更新与唯一流水号保证修复任务多次运行仍只归还一次"
+      }
+    ],
+    "fatal": "修复任务多跑几次没关系，归还操作天然幂等。"
+  },
+  "backend-a9da8bf0df8d7784": {
+    "points": [
+      {
+        "weight": 40,
+        "criterion": "明确以占用记录的状态作为正常流程与补偿任务之间的唯一裁决点，二者不各自独立归还。",
+        "alternative": "以资源占用记录的状态字段作为唯一判定依据，正常流程和补偿任务都依据该状态决定是否执行归还。"
+      },
+      {
+        "weight": 35,
+        "criterion": "说明正常流程与补偿任务都通过带版本号的条件更新（如乐观锁/CAS）抢占该状态，只有更新成功的一方执行归还。",
+        "alternative": "双方使用带版本号的条件更新或CAS抢占占用记录，抢占成功者执行归还。"
+      },
+      {
+        "weight": 25,
+        "criterion": "说明抢占失败的一方直接退出，不执行归还，从而避免重复归还。",
+        "alternative": "条件更新失败者放弃处理并退出，不再归还资源。"
+      }
+    ],
+    "fatal": "补偿任务和正常流程各还各的，互不影响。"
+  },
+  "backend-586dad4cee78fc30": {
+    "points": [
+      {
+        "weight": 40,
+        "criterion": "明确同步响应不能代表最终结果，只表示请求已被受理。",
+        "alternative": "同步返回仅说明合作方已接收请求，不代表交易最终完成。"
+      },
+      {
+        "weight": 35,
+        "criterion": "说明最终态由异步回调或主动查询确定，并以最终态为准。",
+        "alternative": "交易最终状态以异步回调结果或主动查询结果为准。"
+      },
+      {
+        "weight": 25,
+        "criterion": "说明需要支持状态查询能力以获取最终态。",
+        "alternative": "提供状态查询接口用于确认最终结果。"
+      }
+    ],
+    "fatal": "同步返回成功就说明交易已完成，回调只是通知。"
+  },
+  "backend-802dca26fab59664": {
+    "points": [
+      {
+        "weight": 35,
+        "criterion": "说明回调携带业务单号与代次标识，并按业务单号定位当前代次。",
+        "alternative": "回调中包含业务单号和代次（版本）标识，通过业务单号查询当前代次。"
+      },
+      {
+        "weight": 35,
+        "criterion": "说明代次不匹配时记录并忽略该回调，不推进状态。",
+        "alternative": "代次与当前不一致的回调落库记录后忽略，不更新业务状态。"
+      },
+      {
+        "weight": 30,
+        "criterion": "说明代次匹配时才推进状态机，且状态机保证幂等。",
+        "alternative": "仅当代次匹配时驱动状态机流转，状态机设计保证重复回调幂等。"
+      }
+    ],
+    "fatal": "回调只要带业务单号就直接更新订单状态，不管是否已重新发起。"
+  },
+  "backend-d7e960f9858cd61f": {
+    "points": [
+      {
+        "weight": 35,
+        "criterion": "说明按业务单号加代次标识定位当前请求，代次过期则落库标记忽略。",
+        "alternative": "通过业务单号和代次标识匹配当前请求，过期代次的回调记录后标记为忽略。"
+      },
+      {
+        "weight": 35,
+        "criterion": "说明无法关联的回调进入异常表，而不是直接丢弃。",
+        "alternative": "无法匹配到业务单号或代次的回调写入异常表留存。"
+      },
+      {
+        "weight": 30,
+        "criterion": "说明异常表中的回调由人工核对后补单或关闭处理。",
+        "alternative": "对异常表记录进行人工核对，再决定补单或关闭。"
+      }
+    ],
+    "fatal": "旧回调一律直接覆盖当前业务状态，无法关联的直接丢弃不记录。"
+  },
+  "rag-821f82d62630faab": {
+    "points": [
+      {
+        "weight": 40,
+        "criterion": "指出固定字数切分会切断句子、条款或表格，造成语义残缺",
+        "alternative": "固定长度切分可能把完整语义单元截断，导致片段语义不完整"
+      },
+      {
+        "weight": 30,
+        "criterion": "指出语义残缺会使检索命中后上下文不完整，影响回答质量",
+        "alternative": "片段不完整会导致召回后缺少必要上下文"
+      },
+      {
+        "weight": 30,
+        "criterion": "提出应按标题、段落等语义边界切分，并可保留重叠",
+        "alternative": "按文档结构或自然段落切分，相邻片段保留一定重叠"
+      }
+    ],
+    "fatal": "按固定字数切分不会影响检索效果"
+  },
+  "rag-96896cd3fc595105": {
+    "points": [
+      {
+        "weight": 30,
+        "criterion": "为文档建立唯一标识与版本号",
+        "alternative": "给每份文档分配唯一ID并标注版本"
+      },
+      {
+        "weight": 25,
+        "criterion": "更新时替换旧片段并记录生效时间",
+        "alternative": "修订时用新片段替换旧片段，并记录版本生效时间"
+      },
+      {
+        "weight": 25,
+        "criterion": "检索时按版本过滤，确保只取当前有效版本",
+        "alternative": "查询时限定版本或生效时间范围进行过滤"
+      },
+      {
+        "weight": 20,
+        "criterion": "回答中附上版本来源",
+        "alternative": "答案标注所引用文档的版本信息"
+      }
+    ],
+    "fatal": "直接覆盖旧文件即可，无需记录版本，回答也不用标来源"
+  },
+  "rag-1ce95bda03df2304": {
+    "points": [
+      {
+        "weight": 40,
+        "criterion": "先检查检索到的候选片段是否包含正确答案",
+        "alternative": "核对召回上下文里是否有能支撑正确答案的内容"
+      },
+      {
+        "weight": 30,
+        "criterion": "候选片段不含正确答案则判定为检索问题",
+        "alternative": "召回内容缺失正确答案说明检索环节失败"
+      },
+      {
+        "weight": 30,
+        "criterion": "候选片段含正确答案但回答错误则判定为生成问题，可用正确上下文对照验证",
+        "alternative": "上下文正确而输出错误属于生成环节问题，可替换为正确上下文复测"
+      }
+    ],
+    "fatal": "答错一定是模型能力不足，与检索无关"
+  },
+  "rag-7cb8e4bd81f6db6c": {
+    "points": [
+      {
+        "weight": 40,
+        "criterion": "指出向量检索偏向语义相似，对型号、编号等精确字符串不敏感",
+        "alternative": "向量表示擅长语义匹配，但难以精确区分型号编号字符"
+      },
+      {
+        "weight": 30,
+        "criterion": "指出仅用向量检索易召回相近型号或编号",
+        "alternative": "相似型号可能因语义接近而被误召回"
+      },
+      {
+        "weight": 30,
+        "criterion": "提出结合关键词或精确匹配做混合检索",
+        "alternative": "采用向量检索与关键词/精确匹配相结合的混合检索"
+      }
+    ],
+    "fatal": "向量检索能理解语义，所以型号编号也能准确匹配"
+  },
+  "rag-2e1f862226c524fe": {
+    "points": [
+      {
+        "weight": 40,
+        "criterion": "指出需逐环节检查召回、重排、截断各阶段的候选列表，定位正确片段在哪一步被丢弃",
+        "alternative": "分段排查召回、重排、截断的候选结果，找出正确段落丢失的环节"
+      },
+      {
+        "weight": 30,
+        "criterion": "指出定位后应调整候选数或截断策略等参数",
+        "alternative": "根据丢弃环节修改召回数量、重排保留数或上下文截断长度"
+      },
+      {
+        "weight": 30,
+        "criterion": "指出正确段落虽在召回前五十条但未进入模型上下文，说明问题出在召回之后的筛选或截断环节",
+        "alternative": "明确前五十条不等于进入上下文，需检查重排与截断是否将其排除"
+      }
+    ],
+    "fatal": "断言只要召回里有正确段落，模型就一定能答对。"
+  },
+  "rag-df7e41de06fe2bbd": {
+    "points": [
+      {
+        "weight": 35,
+        "criterion": "指出先分解子问题并检索第一份文件",
+        "alternative": "将政策问题拆成子问题，先查第一份文件"
+      },
+      {
+        "weight": 35,
+        "criterion": "指出沿第一份文件的引用定位并检索第二份文件，再合并证据生成回答",
+        "alternative": "根据第一份文件中的引用关系找到第二份文件，汇总两份证据后作答"
+      },
+      {
+        "weight": 30,
+        "criterion": "指出缺少依据时明确说明无法确认",
+        "alternative": "证据不足时如实告知无法确认，不臆测"
+      }
+    ],
+    "fatal": "断言一次检索就能拿到所有相关文件，不需要处理引用关系。"
+  },
+  "rag-7c6d6c9e2e709f85": {
+    "points": [
+      {
+        "weight": 35,
+        "criterion": "指出按问题类型分层抽样，并对长尾类别单独加权",
+        "alternative": "按类别分层抽取咨询记录，提高长尾类别的抽样权重"
+      },
+      {
+        "weight": 35,
+        "criterion": "指出对抽样问题人工标注标准答案",
+        "alternative": "由人工为测试集问题标注正确答案"
+      },
+      {
+        "weight": 30,
+        "criterion": "指出做语义去重，避免同义问题跨集合泄漏",
+        "alternative": "对问题进行语义去重，防止近义问题同时出现在训练与测试集合"
+      }
+    ],
+    "fatal": "断言随机抽样即可，长尾问题自然会被覆盖到。"
+  },
+  "rag-c511b88b1a920188": {
+    "points": [
+      {
+        "weight": 35,
+        "criterion": "指出变化率低且时效要求高时选择增量更新",
+        "alternative": "数据变化小、需要及时更新时采用增量索引"
+      },
+      {
+        "weight": 35,
+        "criterion": "指出变化大或结构变动时选择全量重建",
+        "alternative": "数据变化剧烈或索引结构改变时进行全量重建"
+      },
+      {
+        "weight": 30,
+        "criterion": "指出用固定评测集对比新旧版本结果来辅助选择",
+        "alternative": "通过固定测试集比较增量与全量版本的评测表现"
+      }
+    ],
+    "fatal": "断言增量更新一定比全量重建好，无需考虑变化率。"
+  },
+  "rag-5bcc4c5f7ed7c88e": {
+    "points": [
+      {
+        "weight": 40,
+        "criterion": "指出不同嵌入模型训练得到的向量空间/语义坐标体系不同，同一语义在不同模型中的向量表示不可比，因此旧向量与新向量不能直接混搜。",
+        "alternative": "不同模型的向量空间和分布不同，语义坐标不一致，混搜会失真。"
+      },
+      {
+        "weight": 30,
+        "criterion": "指出维度不一致时无法直接混用，但维度相同也不代表可混用。",
+        "alternative": "维度不同不能拼接；维度相同仍因空间不同不可混用。"
+      },
+      {
+        "weight": 30,
+        "criterion": "给出切换做法：用新模型重建索引并回填旧数据，双路分流验证后再切换。",
+        "alternative": "新建索引重新向量化，灰度双路对比验证后切换。"
+      }
+    ],
+    "fatal": "只要向量维度相同，不同模型的向量就能直接混用。"
+  },
+  "rag-db98379867879c8a": {
+    "points": [
+      {
+        "weight": 35,
+        "criterion": "按适用范围裁决：优先采用与问题场景/对象匹配的部门规定。",
+        "alternative": "先看规定适用的范围是否覆盖当前问题。"
+      },
+      {
+        "weight": 35,
+        "criterion": "按发布部门权威性和生效时间裁决优先级，较新且权威的规定优先。",
+        "alternative": "依据发布部门层级与生效时间确定优先级。"
+      },
+      {
+        "weight": 30,
+        "criterion": "无法消解冲突时并列呈现冲突内容并转人工确认，而非随意选一条。",
+        "alternative": "冲突无法裁决时同时展示并交由人工处理。"
+      }
+    ],
+    "fatal": "随便选一条回答即可，冲突不影响结果。"
+  },
+  "rag-d97ccefef6c41e64": {
+    "points": [
+      {
+        "weight": 30,
+        "criterion": "固定生成模型，控制生成环节变量，使差异归因于召回/排序变化。",
+        "alternative": "保持生成模型不变以隔离变量。"
+      },
+      {
+        "weight": 30,
+        "criterion": "按查询类型分层对比，避免不同查询分布掩盖效果差异。",
+        "alternative": "对查询分类型分层统计。"
+      },
+      {
+        "weight": 40,
+        "criterion": "对比噪声、排序与解决率等指标，定位召回提升未转化为解决率的原因。",
+        "alternative": "分析召回噪声、排序质量与最终解决率的关系以归因。"
+      }
+    ],
+    "fatal": "召回率提高就说明线上解决率必然提高。"
+  },
+  "rag-782ac3802e617b7d": {
+    "points": [
+      {
+        "weight": 40,
+        "criterion": "按边际收益选择证据，优先保留能改变结论的段落。",
+        "alternative": "保留对答案结论有决定性影响的证据。"
+      },
+      {
+        "weight": 30,
+        "criterion": "比较引用覆盖、成本与遗漏率等指标后取舍证据。",
+        "alternative": "权衡引用覆盖率、token成本与遗漏率来决定保留哪些证据。"
+      },
+      {
+        "weight": 30,
+        "criterion": "不主张保留全部证据，而是有取舍地保留高价值证据以控制成本。",
+        "alternative": "证据需筛选而非全量保留。"
+      }
+    ],
+    "fatal": "上下文越长答案越准，所以应尽量保留全部证据。"
+  },
+  "rag-9e9400e2fb7bd436": {
+    "points": [
+      {
+        "weight": 45,
+        "criterion": "结合对话历史补全指代，把“它”改写为具体对象后再检索",
+        "alternative": "利用上下文将代词替换为具体实体后发起检索"
+      },
+      {
+        "weight": 35,
+        "criterion": "存在多个候选对象时先向用户澄清再检索",
+        "alternative": "候选不唯一时先确认指代对象，不直接检索"
+      },
+      {
+        "weight": 20,
+        "criterion": "不把“它多少钱”原样送去检索",
+        "alternative": "避免未消解指代的原始查询直接进入检索"
+      }
+    ],
+    "fatal": "直接把“它多少钱”原样送去检索即可，无需结合对话历史补全指代。"
+  },
+  "rag-55eb0ca96c4855f9": {
+    "points": [
+      {
+        "weight": 40,
+        "criterion": "保留表格的行列结构、表头与单位",
+        "alternative": "以结构化形式保留表头、行列对应关系和计量单位"
+      },
+      {
+        "weight": 35,
+        "criterion": "按行绑定产品与价格，避免线性化丢失对应关系",
+        "alternative": "逐行将产品与其价格成对记录，防止产品与价格错配"
+      },
+      {
+        "weight": 25,
+        "criterion": "记录数据来源",
+        "alternative": "标注价格表来源以便追溯"
+      }
+    ],
+    "fatal": "把整张表拼成一段文字让模型自己对应即可，无需保留行列结构。"
+  },
+  "rag-826b3156af6391f0": {
+    "points": [
+      {
+        "weight": 40,
+        "criterion": "把结论拆成可核查陈述",
+        "alternative": "将结论分解为若干可逐条验证的陈述"
+      },
+      {
+        "weight": 35,
+        "criterion": "逐条在链接原文中定位证据，确认语义支持而非仅关键词匹配",
+        "alternative": "在链接内容中找到对应原文并判断其语义是否支持该陈述，而非只看关键词出现"
+      },
+      {
+        "weight": 25,
+        "criterion": "不把链接能打开当作内容支持结论的依据",
+        "alternative": "链接可访问不等于其内容支持结论"
+      }
+    ],
+    "fatal": "链接能打开就说明内容支持结论。"
+  },
+  "rag-f197c11c311901a0": {
+    "points": [
+      {
+        "weight": 40,
+        "criterion": "评估检索覆盖度与证据充分性",
+        "alternative": "判断检索结果是否覆盖问题、证据是否足以支撑回答"
+      },
+      {
+        "weight": 35,
+        "criterion": "证据不足时澄清或拒答，不勉强给出结论",
+        "alternative": "证据不充分时向用户澄清或明确拒答"
+      },
+      {
+        "weight": 25,
+        "criterion": "区分检索失败与知识缺失",
+        "alternative": "辨别是检索环节未命中还是知识库本身没有该资料"
+      }
+    ],
+    "fatal": "检索不到就说明知识库一定没有该资料。"
+  },
+  "rag-a26b4772b4b1a0f4": {
+    "points": [
+      {
+        "weight": 40,
+        "criterion": "提出用排名融合（如RRF）或对两路分值做校准后再合并，而不是直接相加原始分值与相似度",
+        "alternative": "用倒数排名融合或归一化/校准后的分值合并两路结果"
+      },
+      {
+        "weight": 30,
+        "criterion": "合并后对重复文档去重，避免同一内容多次占位",
+        "alternative": "按文档标识或内容去重后再排序"
+      },
+      {
+        "weight": 30,
+        "criterion": "按查询类型（关键词型/描述型）分别评测合并效果，以验证融合策略",
+        "alternative": "针对不同查询类型做离线评测或A/B对比"
+      }
+    ],
+    "fatal": "把关键词分值和向量相似度直接相加作为合并方式。"
+  },
+  "rag-dbdb280ff88db043": {
+    "points": [
+      {
+        "weight": 40,
+        "criterion": "在文档或索引中保留版本与地区元数据，使检索可按地区识别",
+        "alternative": "为每个地区版本打上地区/版本标签并随文档存储"
+      },
+      {
+        "weight": 35,
+        "criterion": "按已确认的地区条件做过滤或加权检索，使正确地区资料优先返回",
+        "alternative": "用地区字段过滤，或在排序中对匹配地区加权"
+      },
+      {
+        "weight": 25,
+        "criterion": "地区未确认时向用户请求补充地区信息，而不是默认返回某一版本",
+        "alternative": "缺少地区条件时澄清或追问用户所在地区"
+      }
+    ],
+    "fatal": "同名产品直接返回任意地区版本。"
+  },
+  "rag-da78864dbb93c352": {
+    "points": [
+      {
+        "weight": 40,
+        "criterion": "分阶段对照原图、OCR文本与索引结果，定位日期误差发生在哪一环节",
+        "alternative": "逐环节比对原始扫描图、OCR输出和入库索引值以缩小误差范围"
+      },
+      {
+        "weight": 30,
+        "criterion": "按风险与置信度抽样检查，而非全量人工核对",
+        "alternative": "优先抽查低置信度或高风险日期字段"
+      },
+      {
+        "weight": 30,
+        "criterion": "不把日期识别错误直接归因于OCR模型，需先定位具体环节",
+        "alternative": "在定位前不预设错误一定来自OCR"
+      }
+    ],
+    "fatal": "日期识别错误一定是OCR模型的问题。"
+  },
+  "rag-958a4fd4f64a4394": {
+    "points": [
+      {
+        "weight": 40,
+        "criterion": "结合相似度与信息增量选段，优先保留带来新信息的段落",
+        "alternative": "在排序中引入新颖度/信息增益，避免只按相似度取段"
+      },
+      {
+        "weight": 30,
+        "criterion": "保留条件差异与来源信息，使不同段落中的差异条件不被合并丢失",
+        "alternative": "选段时保留各段的条件限定和出处"
+      },
+      {
+        "weight": 30,
+        "criterion": "避免重复段落占满上下文，对近似重复内容做去重或压缩",
+        "alternative": "对高度相似段落去重或只保留代表段"
+      }
+    ],
+    "fatal": "相似度高的段落全部删除。"
+  },
+  "rag-c7051240291092e3": {
+    "points": [
+      {
+        "weight": 50,
+        "criterion": "指出只检索正文会丢失产品归属信息，无法判断章节属于哪个产品",
+        "alternative": "丢失来源产品标识"
+      },
+      {
+        "weight": 50,
+        "criterion": "指出会丢失章节层级/路径信息，正文相似时无法区分来源",
+        "alternative": "丢失章节在文档结构中的位置，同名章节难以区分"
+      }
+    ],
+    "fatal": "断言正文里已经写了产品名，只检索正文不会丢失产品归属信息"
+  },
+  "rag-b891d856d07778ee": {
+    "points": [
+      {
+        "weight": 50,
+        "criterion": "将产品名与章节路径拼接为标题前缀（或等价地写入标题/文本中）参与检索",
+        "alternative": "把产品名和章节路径作为标题前缀拼入索引文本"
+      },
+      {
+        "weight": 50,
+        "criterion": "将产品名与章节路径写入元数据，用于检索时过滤",
+        "alternative": "在元数据中记录产品与章节路径并做过滤条件"
+      }
+    ],
+    "fatal": "断言只把正文切块、标题不参与检索即可把章节路径带入检索"
+  },
+  "rag-bd009d42aedcc2c7": {
+    "points": [
+      {
+        "weight": 40,
+        "criterion": "降低标题字段在相关度计算中的权重",
+        "alternative": "调低标题字段的boost/权重"
+      },
+      {
+        "weight": 40,
+        "criterion": "采用分字段检索（标题与正文分别检索后再融合）",
+        "alternative": "对标题和正文分字段查询并合并结果"
+      },
+      {
+        "weight": 20,
+        "criterion": "通过消融实验验证标题重复导致的误召回是否被抑制",
+        "alternative": "做对比实验检查误召回变化"
+      }
+    ],
+    "fatal": "断言标题重复就干脆不索引标题"
+  },
+  "rag-081cbfd010f87327": {
+    "points": [
+      {
+        "weight": 50,
+        "criterion": "指出查询词与支持列表存在词项重合/语义相近，使支持列表得分高",
+        "alternative": "支持列表与查询在词汇或语义上更接近，相关度得分更高"
+      },
+      {
+        "weight": 50,
+        "criterion": "指出否定关系（“不支持”）在检索中被忽略，导致支持列表被召回",
+        "alternative": "检索未识别否定语义，把“不支持”与“支持”混同"
+      }
+    ],
+    "fatal": "断言召回支持列表是因为支持列表的文档数量更多"
+  },
+  "rag-e258863887bb5f3e": {
+    "points": [
+      {
+        "weight": 35,
+        "criterion": "提出构造跨语种配对集（英文文档与中文查询的对应样本）作为比较基础",
+        "alternative": "建立中英对照的评测样本集"
+      },
+      {
+        "weight": 25,
+        "criterion": "比较术语保真度，即翻译查询是否保留专业术语原意",
+        "alternative": "评估术语翻译准确性"
+      },
+      {
+        "weight": 20,
+        "criterion": "比较召回质量，即两种方案检索到的相关文档效果",
+        "alternative": "对比检索召回效果"
+      },
+      {
+        "weight": 20,
+        "criterion": "比较时延，即翻译查询与多语向量检索的响应耗时差异",
+        "alternative": "对比两种方案的延迟"
+      }
+    ],
+    "fatal": "断言多语向量一定比翻译查询好"
+  },
+  "rag-a78a7dc00fc9ab4c": {
+    "points": [
+      {
+        "weight": 40,
+        "criterion": "将引用绑定到不可变快照或发布版本，使同一回答内引用来自同一版本",
+        "alternative": "引用指向固定版本快照而非可变文档"
+      },
+      {
+        "weight": 30,
+        "criterion": "多篇文档同时更新时以发布版本为单位整体构建，而非逐篇即时生效",
+        "alternative": "按批次发布版本统一更新"
+      },
+      {
+        "weight": 30,
+        "criterion": "构建校验通过后再切换读指针，保证切换前引用一致",
+        "alternative": "校验完成后原子切换读取入口"
+      }
+    ],
+    "fatal": "断言每篇文档更新后立即生效，引用自然一致"
+  },
+  "rag-0f6ce32896e05ea3": {
+    "points": [
+      {
+        "weight": 35,
+        "criterion": "按来源和意图对线上查询分层统计满意度，定位下降集中在哪些分布",
+        "alternative": "按来源与意图分组分析满意度变化"
+      },
+      {
+        "weight": 30,
+        "criterion": "保留固定评测集作为基准，避免基准漂移掩盖问题",
+        "alternative": "维持固定基准集不变"
+      },
+      {
+        "weight": 35,
+        "criterion": "滚动补充新样本以覆盖线上新出现的分布，再与固定基准对比判断是否为分布变化",
+        "alternative": "持续加入新样本并对比新旧分布"
+      }
+    ],
+    "fatal": "断言评测集分数稳定就说明模型没问题"
+  },
+  "rag-72807e7df166f93e": {
+    "points": [
+      {
+        "weight": 35,
+        "criterion": "对查询和上下文预算进行分层分配，而非对所有复杂问题一刀切",
+        "alternative": "按问题复杂度分级设置检索与上下文预算"
+      },
+      {
+        "weight": 30,
+        "criterion": "以成本分位（如高成本查询的占比或分位成本）监控成本控制效果",
+        "alternative": "用成本分位数衡量预算消耗"
+      },
+      {
+        "weight": 35,
+        "criterion": "以证据覆盖率衡量回答质量是否保留，确保成本控制不牺牲质量",
+        "alternative": "用检索证据覆盖程度评估质量保持情况"
+      }
+    ],
+    "fatal": "断言直接砍掉所有复杂问题的检索步骤"
+  },
+  "rag-49333a704bbfdc7d": {
+    "points": [
+      {
+        "weight": 40,
+        "criterion": "指出需从问题中抽取否定约束（如“不支持”“不具备”等否定词），并将其作为过滤条件保留",
+        "alternative": "识别问题中的否定词并转成过滤条件"
+      },
+      {
+        "weight": 35,
+        "criterion": "指出按型号属性（功能支持情况）过滤候选型号，而不是丢弃否定条件",
+        "alternative": "用型号的功能属性做筛选"
+      },
+      {
+        "weight": 25,
+        "criterion": "指出需核对证据是否明确否定该功能，避免把未提及当作不支持",
+        "alternative": "确认资料中有明确否定表述"
+      }
+    ],
+    "fatal": "资料没写就默认不支持"
+  },
+  "rag-897ef7c763b7456b": {
+    "points": [
+      {
+        "weight": 50,
+        "criterion": "明确回答不能推断，资料未提及属于未知状态",
+        "alternative": "未提及不等于不支持，只能视为未知"
+      },
+      {
+        "weight": 50,
+        "criterion": "指出需有明确否定表述或完整覆盖该型号功能清单才能判定不支持",
+        "alternative": "需明确否定证据或完整功能清单支撑"
+      }
+    ],
+    "fatal": "没提到就是默认不支持"
+  },
+  "rag-f9bbca4926705c01": {
+    "points": [
+      {
+        "weight": 40,
+        "criterion": "指出PDF解析顺序与阅读顺序不一致会导致页码偏移",
+        "alternative": "解析出的页序与阅读页序不同"
+      },
+      {
+        "weight": 30,
+        "criterion": "指出封面、目录等前置内容会造成页码偏移",
+        "alternative": "封面目录等导致页码错位"
+      },
+      {
+        "weight": 30,
+        "criterion": "指出页码随文档版本变化，故定位不可靠",
+        "alternative": "不同版本页码不同，页码定位不稳定"
+      }
+    ],
+    "fatal": "页码是文档固有属性，任何版本都不会变化。"
+  },
+  "rag-59cfe30296657b08": {
+    "points": [
+      {
+        "weight": 35,
+        "criterion": "指出解析时生成段落标识（段落ID）与页内坐标",
+        "alternative": "为每个段落分配ID并记录坐标"
+      },
+      {
+        "weight": 35,
+        "criterion": "指出引用中保存段落ID加文本锚点",
+        "alternative": "引用存段落ID和文本锚点"
+      },
+      {
+        "weight": 30,
+        "criterion": "指出点击时按锚点回查原文并高亮定位",
+        "alternative": "依据锚点定位原文并高亮"
+      }
+    ],
+    "fatal": "只保存页码和行号，文档改版后仍能准确跳转。"
+  },
+  "rag-e755889125183c38": {
+    "points": [
+      {
+        "weight": 40,
+        "criterion": "回答时保存文档版本号与引用快照，回溯时按版本取原文",
+        "alternative": "记录版本号并留存引用快照，按版本还原原文"
+      },
+      {
+        "weight": 30,
+        "criterion": "原文撤回时显示失效标记，同时保留快照供审计",
+        "alternative": "撤回后标注失效但保留快照用于审计"
+      },
+      {
+        "weight": 30,
+        "criterion": "不因原文撤回而删除历史引用",
+        "alternative": "历史引用保留而非删除"
+      }
+    ],
+    "fatal": "原文撤回后直接删除历史引用，避免展示旧内容。"
+  },
+  "rag-33c9adfb9d79e4c8": {
+    "points": [
+      {
+        "weight": 40,
+        "criterion": "新文档只写新名，旧名不在词表中，导致检索召回低或错配",
+        "alternative": "旧名未进入词表，新文档仅含新名，检索难以命中"
+      },
+      {
+        "weight": 30,
+        "criterion": "向量语义偏向新名，旧名查询难以匹配",
+        "alternative": "向量表示以新名为准，旧名语义匹配弱"
+      },
+      {
+        "weight": 30,
+        "criterion": "旧名查询会造成召回低或错配",
+        "alternative": "旧名检索召回不足或匹配错误"
+      }
+    ],
+    "fatal": "旧名与新名语义相近，向量检索一定能命中。"
+  },
+  "rag-b48259142032a0ac": {
+    "points": [
+      {
+        "weight": 40,
+        "criterion": "建立别名字典记录旧名到新名及产品ID的映射",
+        "alternative": "维护别名表，将旧名映射到新名和产品标识"
+      },
+      {
+        "weight": 30,
+        "criterion": "查询时扩展别名",
+        "alternative": "检索时用别名扩展查询"
+      },
+      {
+        "weight": 30,
+        "criterion": "附加产品标识过滤以降低误配",
+        "alternative": "结合产品ID过滤结果，减少错配"
+      }
+    ],
+    "fatal": "只要别名表覆盖全，简称歧义就不会造成误配。"
+  },
+  "rag-773dbbfc0a12f548": {
+    "points": [
+      {
+        "weight": 40,
+        "criterion": "结合会话上下文与区域约束缩小候选产品",
+        "alternative": "利用对话上下文和区域信息筛选候选"
+      },
+      {
+        "weight": 30,
+        "criterion": "仍冲突时向用户澄清具体产品",
+        "alternative": "候选仍冲突时请用户确认产品"
+      },
+      {
+        "weight": 30,
+        "criterion": "不擅自猜测，避免直接取相似度最高者回答",
+        "alternative": "冲突时不自行猜测产品"
+      }
+    ],
+    "fatal": "缩写命中多个产品时取相似度最高的那个直接回答。"
+  },
+  "rag-3b8f56610da44f8e": {
+    "points": [
+      {
+        "weight": 50,
+        "criterion": "指出政策文档具有生效区间（起止时间），最新文档可能已失效或尚未生效，因此不能仅凭“最新”判断其适用于目标日期。",
+        "alternative": "政策有有效期，最新版本不一定在目标日期有效"
+      },
+      {
+        "weight": 50,
+        "criterion": "说明应按目标日期匹配政策的生效区间来选择正确版本，而非按文档新旧排序。",
+        "alternative": "按目标日期落在哪个生效区间内选取对应版本"
+      }
+    ],
+    "fatal": "最新文档总是最权威，按它计算即可。"
+  },
+  "rag-b64187d3cdbacaa1": {
+    "points": [
+      {
+        "weight": 40,
+        "criterion": "为每版政策记录起止时间（生效区间）与修订记录，保留历史版本。",
+        "alternative": "保存各版本的有效期和修订历史"
+      },
+      {
+        "weight": 30,
+        "criterion": "按目标日期过滤候选版本，筛出在目标日期有效的版本。",
+        "alternative": "用目标日期筛选出当时生效的候选"
+      },
+      {
+        "weight": 30,
+        "criterion": "在候选中按版本优先级（如生效时间/版本号）确定当时有效版本。",
+        "alternative": "按版本优先级取目标日期当时有效的版本"
+      }
+    ],
+    "fatal": "追溯修订后直接用修订版覆盖旧版，无需保留历史。"
+  },
+  "rag-4892fec24689d789": {
+    "points": [
+      {
+        "weight": 40,
+        "criterion": "采用双时间轴，分别记录生效时间与发布时间（公告日期），二者可不同。",
+        "alternative": "同时记录生效日期和发布/公告日期两条时间线"
+      },
+      {
+        "weight": 30,
+        "criterion": "复原当时结论时使用历史快照（按当时有效版本/当时已知信息），而非当前最新状态。",
+        "alternative": "用历史快照还原当时结论"
+      },
+      {
+        "weight": 30,
+        "criterion": "展示或标注生效时间与发布时间两者，避免混淆。",
+        "alternative": "输出时同时标明生效日期与公告日期"
+      }
+    ],
+    "fatal": "追溯生效后，公告日期与生效日期必然相同。"
+  },
+  "rag-1aa488dcd4ea0849": {
+    "points": [
+      {
+        "weight": 50,
+        "criterion": "指出只召回第一段会丢失下一段中的例外条件，导致结论失真或错误。",
+        "alternative": "遗漏例外条款会使答案不准确"
+      },
+      {
+        "weight": 50,
+        "criterion": "说明需补充邻段（下一段）上下文后再生成答案。",
+        "alternative": "应把相邻段落一并召回再作答"
+      }
+    ],
+    "fatal": "第一段已含主要结论，邻段可忽略不影响准确性。"
+  },
+  "rag-989d296dc5a275c3": {
+    "points": [
+      {
+        "weight": 35,
+        "criterion": "按标题层级建立父子索引，检索命中子块后沿邻接关系定位并取下一段",
+        "alternative": "用层级结构索引，命中后按相邻关系取下一段"
+      },
+      {
+        "weight": 35,
+        "criterion": "对下一段做条件检测，判断是否含例外、限制等触发词，仅命中时扩展，否则不扩展",
+        "alternative": "用触发词或条件判断决定是否取邻段，未命中则不扩"
+      },
+      {
+        "weight": 30,
+        "criterion": "扩展以必要邻段为限，不整章扩展",
+        "alternative": "只补必要邻段，避免整章拼接"
+      }
+    ],
+    "fatal": "只要命中条款就整章扩展，认为上下文越多越安全。"
+  },
+  "rag-2a8e6567c39150e5": {
+    "points": [
+      {
+        "weight": 30,
+        "criterion": "比较固定窗口、邻接扩展与按需扩展等方案，说明邻接扩展按增量相关度打分",
+        "alternative": "对邻接扩展做增量相关性评分"
+      },
+      {
+        "weight": 30,
+        "criterion": "设置token预算上限，相关度低于阈值或超预算即截止",
+        "alternative": "用token预算和相关性阈值控制扩展停止"
+      },
+      {
+        "weight": 25,
+        "criterion": "通过上述截止条件避免整章噪声进入上下文",
+        "alternative": "限制扩展范围以降低整章噪声"
+      },
+      {
+        "weight": 15,
+        "criterion": "按需扩展而非无条件扩大窗口",
+        "alternative": "仅在需要时扩展"
+      }
+    ],
+    "fatal": "扩展越多召回越高，因此应把整章都拼进上下文。"
+  },
+  "rag-c8d6feb7e30cc7d4": {
+    "points": [
+      {
+        "weight": 35,
+        "criterion": "十个版本是同源转载，信息内容相同，只是载体不同",
+        "alternative": "转载版本内容一致，仅发布载体不同"
+      },
+      {
+        "weight": 35,
+        "criterion": "按引用数计权会重复放大同一来源，不能视为多份独立证据",
+        "alternative": "多个转载引用会重复计算同一来源"
+      },
+      {
+        "weight": 30,
+        "criterion": "应做来源去重，按原始出处计一次",
+        "alternative": "去重后只按原始来源计权一次"
+      }
+    ],
+    "fatal": "引用越多说明证据越充分，十个转载等于十份独立佐证。"
+  },
+  "rag-0d6b7e97ca43fef4": {
+    "points": [
+      {
+        "weight": 30,
+        "criterion": "对正文做文本指纹比对，如SimHash或MinHash",
+        "alternative": "用SimHash/MinHash等指纹识别近似文本"
+      },
+      {
+        "weight": 25,
+        "criterion": "按相似度聚类并回溯原始出处",
+        "alternative": "相似文本聚类后追溯原始来源"
+      },
+      {
+        "weight": 25,
+        "criterion": "对差异段落单独抽取，保留补充说明",
+        "alternative": "差异部分单独提取并保留"
+      },
+      {
+        "weight": 20,
+        "criterion": "标注来源版本",
+        "alternative": "记录或标注各版本来源"
+      }
+    ],
+    "fatal": "相似度超过阈值就整篇丢弃，补充说明也一并删掉。"
+  },
+  "rag-bd82c32a01b9e058": {
+    "points": [
+      {
+        "weight": 40,
+        "criterion": "指出精确数值、聚合统计、带筛选条件的实时数据适合查业务表",
+        "alternative": "数值型、统计类、需实时筛选的数据走结构化查询"
+      },
+      {
+        "weight": 40,
+        "criterion": "指出政策解释、流程说明、非结构化描述适合查文档",
+        "alternative": "文本性、说明性、非结构化内容走文档检索"
+      },
+      {
+        "weight": 20,
+        "criterion": "指出两类数据源可互补而非互斥",
+        "alternative": "文档与业务表可结合使用"
+      }
+    ],
+    "fatal": "断言所有问题都应先查文档，文档没有再去查业务表。"
+  },
+  "rag-10d9d19107daca78": {
+    "points": [
+      {
+        "weight": 30,
+        "criterion": "指出先做意图识别，依据各数据源能力描述进行路由",
+        "alternative": "按问题意图与数据源能力匹配分派"
+      },
+      {
+        "weight": 25,
+        "criterion": "指出无法确定数据源时回退到双查",
+        "alternative": "意图不明时同时查询两个数据源"
+      },
+      {
+        "weight": 25,
+        "criterion": "指出两源数字不同时核对口径、统计时间与版本",
+        "alternative": "差异时先比对统计口径与时间版本"
+      },
+      {
+        "weight": 20,
+        "criterion": "指出应说明差异来源而非简单取一",
+        "alternative": "向用户解释差异原因，不直接择一"
+      }
+    ],
+    "fatal": "断言两源数字不一致时取较大值或直接以文档为准。"
+  },
+  "rag-a3a2d285e53e1e46": {
+    "points": [
+      {
+        "weight": 35,
+        "criterion": "指出先核对两源的时间口径与统计范围",
+        "alternative": "先比对统计时间与统计范围"
+      },
+      {
+        "weight": 25,
+        "criterion": "指出按权威性排序处理差异",
+        "alternative": "依据数据源权威程度判断"
+      },
+      {
+        "weight": 25,
+        "criterion": "指出向用户并列披露差异及各自截止时间",
+        "alternative": "同时展示两个数字及各自数据截止时间"
+      },
+      {
+        "weight": 15,
+        "criterion": "指出不擅自合并两个数字",
+        "alternative": "不自行取平均或合并"
+      }
+    ],
+    "fatal": "断言两个数字不同说明其中一个数据源一定出错，直接取平均值即可。"
+  },
+  "rag-c0e3d6f4a9bfd97f": {
+    "points": [
+      {
+        "weight": 35,
+        "criterion": "指出差评只反映最终结果，可能源于生成错误、检索缺失或意图偏差",
+        "alternative": "差评原因可能包括生成、检索或意图多个环节"
+      },
+      {
+        "weight": 35,
+        "criterion": "指出直接训练检索器会把生成问题错归到检索",
+        "alternative": "直接用差评训练检索器会错误归因"
+      },
+      {
+        "weight": 30,
+        "criterion": "指出不能直接拿差评训练检索器",
+        "alternative": "差评不宜直接作为检索器训练信号"
+      }
+    ],
+    "fatal": "断言差评说明检索器一定有问题，直接用它做负样本训练最省事。"
+  },
+  "rag-dc45495911e952e2": {
+    "points": [
+      {
+        "weight": 35,
+        "criterion": "指出转载版本新增的补充说明属于增量信息，需与原文做段落对齐后提取差异，而不是整体替换原文。",
+        "alternative": "先对齐原文与转载版段落，抽取转载版新增的补充说明作为增量。"
+      },
+      {
+        "weight": 35,
+        "criterion": "给出冲突时的裁决依据：按发布主体权威度与时间排序，冲突时引用权威版本并标注差异来源。",
+        "alternative": "以来源权威度和发布时间裁决冲突，保留权威版本并注明差异出处。"
+      },
+      {
+        "weight": 30,
+        "criterion": "说明保留差异的具体做法：在合并结果中标注差异来源或并列保留各版本差异，而非只保留单一版本。",
+        "alternative": "合并时记录差异来源标签，使各转载版本的补充说明可追溯。"
+      }
+    ],
+    "fatal": "断言转载版本更新，所以一律以最新转载版为准，无需比较权威度或保留差异。"
+  },
+  "rag-be253144593f1b3b": {
+    "points": [
+      {
+        "weight": 40,
+        "criterion": "指出语义相似只保证话题接近，关键参数、意图、时效不同则答案不同，因此不能直接复用。",
+        "alternative": "相似度只反映话题相近，参数、意图或时效差异会导致答案不同。"
+      },
+      {
+        "weight": 35,
+        "criterion": "指出缓存键需包含规范化问题、关键条件字段与数据版本号，缺一不可。",
+        "alternative": "缓存键由规范化问题、条件字段和版本号共同构成。"
+      },
+      {
+        "weight": 25,
+        "criterion": "说明仅凭向量相似度超过阈值不能直接复用缓存答案。",
+        "alternative": "相似度阈值命中不等于可复用，还需校验条件字段与版本。"
+      }
+    ],
+    "fatal": "断言只要向量相似度超过阈值就可以直接复用缓存答案。"
+  },
+  "rag-29765cec76d1040a": {
+    "points": [
+      {
+        "weight": 40,
+        "criterion": "说明先规范化问题并抽取条件字段，再拼接版本号生成缓存键。",
+        "alternative": "缓存键=规范化问题+条件字段+版本号。"
+      },
+      {
+        "weight": 35,
+        "criterion": "指出扩大复用需对比命中率提升与误复用代价，按分层评估结果决定阈值。",
+        "alternative": "通过命中率收益与误复用代价的分层评估来确定相似度阈值。"
+      },
+      {
+        "weight": 25,
+        "criterion": "说明复用范围与阈值需经评估后确定，而非无条件放宽。",
+        "alternative": "阈值应依据评估结果设定，不能一味放宽。"
+      }
+    ],
+    "fatal": "断言复用范围越大越省成本，所以应尽量放宽相似度阈值。"
+  },
+  "rag-42d1daedc2d2e538": {
+    "points": [
+      {
+        "weight": 35,
+        "criterion": "指出用误复用率与时延收益做分层评估，比较全量缓存、分层缓存与按类型豁免等方案。",
+        "alternative": "以误复用率和时延收益为指标，分层比较全量缓存、分层缓存和按类型豁免。"
+      },
+      {
+        "weight": 35,
+        "criterion": "指出对时效敏感、含精确数值、权限相关的问题强制绕开缓存。",
+        "alternative": "时效敏感、精确数值、权限类问题不走语义缓存。"
+      },
+      {
+        "weight": 30,
+        "criterion": "说明是否值得扩大复用范围取决于误复用代价与时延收益的权衡，而非仅看时延收益。",
+        "alternative": "扩大复用需权衡误复用率与时延收益后决定。"
+      }
+    ],
+    "fatal": "断言只要时延收益明显，所有问题都可以走语义缓存。"
+  },
+  "rag-b2fa9020007faff9": {
+    "points": [
+      {
+        "weight": 35,
+        "criterion": "提出保存完整调用轨迹（如请求、检索结果、提示词、模型输出等），作为定位差评的原始依据",
+        "alternative": "留存全链路日志/调用记录"
+      },
+      {
+        "weight": 35,
+        "criterion": "提出将检索证据与生成内容分别标注或对照，以区分问题来源",
+        "alternative": "把检索到的证据和模型生成内容分开标记"
+      },
+      {
+        "weight": 30,
+        "criterion": "提出分段复测，并据此判断问题出在意图理解、检索还是生成环节",
+        "alternative": "逐环节重放/复现，定位到意图、检索或生成阶段"
+      }
+    ],
+    "fatal": "差评就是最终答案不好，直接重写提示词即可，无需定位阶段。"
+  },
+  "rag-44c3909a2b7722f2": {
+    "points": [
+      {
+        "weight": 40,
+        "criterion": "提出按用户分层与场景分层进行抽样，而非只依赖主动反馈",
+        "alternative": "按用户类型和业务场景分层抽样"
+      },
+      {
+        "weight": 35,
+        "criterion": "提出结合随机抽检覆盖沉默用户（未主动反馈的用户）",
+        "alternative": "随机抽查不发声用户以补充样本"
+      },
+      {
+        "weight": 25,
+        "criterion": "指出只依据主动反馈优化会产生偏差，需避免该偏差",
+        "alternative": "说明主动反馈样本存在选择偏差"
+      }
+    ],
+    "fatal": "只要差评样本足够多，就能代表所有用户，无需考虑抽样偏差。"
+  },
+  "common-c59199817216880f": {
+    "points": [
+      {
+        "weight": 35,
+        "criterion": "说明本人负责的模块及其边界，明确区分自己与他人完成的部分",
+        "alternative": "讲清自己负责的范围和分工边界"
+      },
+      {
+        "weight": 35,
+        "criterion": "列出关键实现步骤，体现亲手完成的具体工作",
+        "alternative": "描述自己实际做的实现过程"
+      },
+      {
+        "weight": 30,
+        "criterion": "给出可验证产物，如代码、测试或上线记录",
+        "alternative": "提供可核实的交付证据（代码提交、测试结果、上线记录等）"
+      }
+    ],
+    "fatal": "这个功能整个都是我做的，别人只是打下手。"
+  },
+  "common-01fad1be50bf08f8": {
+    "points": [
+      {
+        "weight": 35,
+        "criterion": "提出先锁定用户场景与操作路径，明确“更快”对应的具体使用情境",
+        "alternative": "确定具体使用场景和操作流程"
+      },
+      {
+        "weight": 35,
+        "criterion": "提出定义测量起止点与基准数据，使性能可度量",
+        "alternative": "明确计时范围并采集基线数据"
+      },
+      {
+        "weight": 30,
+        "criterion": "提出设定可验收的目标值，把要求转化为可验收任务",
+        "alternative": "给出可量化的验收指标/目标值"
+      }
+    ],
+    "fatal": "产品说快就快，我直接优化代码，不用定指标。"
+  },
+  "common-a9f133dff42d9ff7": {
+    "points": [
+      {
+        "weight": 35,
+        "criterion": "说明先稳定复现失败条件，明确问题触发场景与根因定位过程",
+        "alternative": "先能稳定重现问题，再定位修复点"
+      },
+      {
+        "weight": 35,
+        "criterion": "说明修复后补充回归测试，用测试用例覆盖该失败场景以验证不再复发",
+        "alternative": "加自动化测试覆盖原问题场景"
+      },
+      {
+        "weight": 30,
+        "criterion": "说明通过监控或持续验证手段确认修复后问题未再出现",
+        "alternative": "上线后监控告警确认不再复发"
+      }
+    ],
+    "fatal": "修完能跑就行，不用写测试，问题已经没了。"
+  },
+  "common-37911231e45cfaa7": {
+    "points": [
+      {
+        "weight": 35,
+        "criterion": "说明先确认依赖项内容与延期范围，评估对发布计划的影响",
+        "alternative": "先搞清楚哪些依赖延期、延多久、影响哪些发布内容"
+      },
+      {
+        "weight": 35,
+        "criterion": "说明与相关方沟通并确认备选方案",
+        "alternative": "和依赖团队及相关方对齐替代方案"
+      },
+      {
+        "weight": 30,
+        "criterion": "说明重新确定新的发布时间点或调整后的计划",
+        "alternative": "给出调整后的时间安排"
+      }
+    ],
+    "fatal": "延期就延期，等对方交付了再说，不用通知别人。"
+  },
+  "common-653dfec9939eb518": {
+    "points": [
+      {
+        "weight": 35,
+        "criterion": "列出多个候选方案并说明关键约束（如性能、成本、团队能力等）",
+        "alternative": "给出备选方案及对应的约束条件"
+      },
+      {
+        "weight": 35,
+        "criterion": "说明具体哪个约束排除了某个备选方案及排除理由",
+        "alternative": "指出被排除的方案和排除它的约束"
+      },
+      {
+        "weight": 30,
+        "criterion": "说明用交付结果或实际效果验证该技术选择",
+        "alternative": "用上线后的结果证明选择正确"
+      }
+    ],
+    "fatal": "我选它是因为大家都说它好，没考虑别的方案。"
+  },
+  "common-36b7cab866c78069": {
+    "points": [
+      {
+        "weight": 35,
+        "criterion": "说明按模块间依赖关系排定升级顺序",
+        "alternative": "依据依赖拓扑决定先后顺序"
+      },
+      {
+        "weight": 35,
+        "criterion": "说明明确兼容窗口与回滚路径",
+        "alternative": "给出兼容性要求和回滚方案"
+      },
+      {
+        "weight": 30,
+        "criterion": "说明预留无法升级时的降级方案",
+        "alternative": "准备升级失败时的降级或兜底措施"
+      }
+    ],
+    "fatal": "随便按字母顺序升，反正模块之间没关系。"
+  },
+  "common-1f28e1553cbccfb8": {
+    "points": [
+      {
+        "weight": 35,
+        "criterion": "承诺以最坏情况为基线，明确给出可交付的下限，而不是承诺满容量",
+        "alternative": "按保守/悲观场景定承诺范围，只保证最低可用容量"
+      },
+      {
+        "weight": 25,
+        "criterion": "同时给出弹性上限，说明超出下限后的扩展空间",
+        "alternative": "承诺下限加弹性上限，或说明可弹性扩容的上限"
+      },
+      {
+        "weight": 20,
+        "criterion": "配套降级方案与灰度发布方案，作为容量不确定时的应对手段",
+        "alternative": "准备降级预案并采用灰度/分批上线"
+      },
+      {
+        "weight": 20,
+        "criterion": "约定复评节点，在依赖容量明确后重新评估并调整承诺",
+        "alternative": "设定定期或里程碑式的重新评估时间点"
+      }
+    ]
+  },
+  "common-1fa147d2e33f96c9": {
+    "points": [
+      {
+        "weight": 35,
+        "criterion": "用故障率、维护工时、变更周期等指标量化现状成本",
+        "alternative": "以故障次数/停机时间、维护人力投入、发布或变更耗时等数据衡量当前代价"
+      },
+      {
+        "weight": 25,
+        "criterion": "将量化后的现状成本与重构收益进行对比，说明投入产出",
+        "alternative": "对比重构前后的成本与收益，论证一个季度投入的合理性"
+      },
+      {
+        "weight": 20,
+        "criterion": "设置阶段验收节点，分阶段验证重构效果",
+        "alternative": "按阶段设定验收标准或里程碑检查"
+      },
+      {
+        "weight": 20,
+        "criterion": "设定退出条件，若未达预期可中止投入",
+        "alternative": "明确止损/退出标准，条件不满足时停止重构"
+      }
+    ]
+  },
+  "common-02d57a0a7ede956e": {
+    "points": [
+      {
+        "weight": 40,
+        "criterion": "说明采用前后对比时需在相同或可比条件下进行，并控制同期变量（如其他上线、流量、季节、用户结构等）",
+        "alternative": "做对照实验或A/B测试，保持除优化外其他条件一致"
+      },
+      {
+        "weight": 35,
+        "criterion": "说明需主动检查并排除替代解释（如其他同期变化、外部事件、数据口径变化）",
+        "alternative": "列举可能的混杂因素并逐一验证其影响"
+      },
+      {
+        "weight": 25,
+        "criterion": "说明需同时观察护栏指标，确认改善不是以其他指标恶化为代价",
+        "alternative": "监控反向指标或副作用指标"
+      }
+    ],
+    "fatal": "断言优化后数据变好就一定是该优化的功劳，无需考虑其他同期变化"
+  },
+  "common-6ecb2bdb55558fb4": {
+    "points": [
+      {
+        "weight": 35,
+        "criterion": "说明按时间线梳理事件并定位根因，而非仅做表面处理",
+        "alternative": "通过日志、链路追踪、复盘还原故障发生过程并找到根本原因"
+      },
+      {
+        "weight": 35,
+        "criterion": "说明通过复现或验证手段确认改进措施确实针对根因并有效",
+        "alternative": "在测试环境复现故障并验证修复后不再出现"
+      },
+      {
+        "weight": 30,
+        "criterion": "说明通过监控指标或复发率持续度量改进后复发概率是否下降",
+        "alternative": "上线后跟踪告警、故障次数或复发率数据"
+      }
+    ],
+    "fatal": "断言线上故障只需重启恢复即可，不需要定位根因"
+  },
+  "common-eb2765f586b096fb": {
+    "points": [
+      {
+        "weight": 35,
+        "criterion": "说明原方案所依赖的决策前提与量化边界（如容量、成本、性能阈值等）",
+        "alternative": "列出方案成立的关键假设和可量化的约束条件"
+      },
+      {
+        "weight": 40,
+        "criterion": "指出具体哪些数据或约束变化会触发推翻原方案（如负载超出阈值、成本超预算、新需求出现）",
+        "alternative": "给出明确的推翻条件或触发指标"
+      },
+      {
+        "weight": 25,
+        "criterion": "说明评估回退成本或迁移代价，作为是否推翻的考量",
+        "alternative": "分析回退或切换方案的代价与可行性"
+      }
+    ],
+    "fatal": "断言架构一旦确定就不应更改，无需考虑后续数据或约束变化"
+  },
+  "common-23588535d391edce": {
+    "points": [
+      {
+        "weight": 40,
+        "criterion": "说明需比较复用收益与协调、维护成本，而非仅因存在重复就共建",
+        "alternative": "权衡共建带来的收益与跨团队协作、长期维护的代价"
+      },
+      {
+        "weight": 35,
+        "criterion": "说明需明确公共平台的所有权归属与能力边界",
+        "alternative": "确定由谁负责平台、平台覆盖哪些能力及不覆盖哪些"
+      },
+      {
+        "weight": 25,
+        "criterion": "说明基于上述比较结果再决定是否共建，而非默认必须共建",
+        "alternative": "给出判断是否值得做成公共平台的决策依据"
+      }
+    ],
+    "fatal": "断言只要存在重复建设就一定要做成公共平台，且必然更省事"
+  }
+}

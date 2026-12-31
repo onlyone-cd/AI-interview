@@ -234,6 +234,37 @@ test("隔离面试服务", { timeout: 100000 }, async t => {
     db.exec("UPDATE interviews SET report_json=json_set(report_json,'$.total',72)");
     assert.deepEqual((await api("/overview")).byRound.map(row=>row.passRate),[0,0,100]);
   });
+  await t.test("HR 初筛按经历衔接，薪资、到岗与反问单独记录",async()=>{
+    const roundPlan=["hr","job","job"].map(track=>({track,count:5,level:1,minutes:20,followUps:0}));
+    const j=await api("/jobs",{title:"教师",jdText:"独立完成一节课的完整授课，表达清晰有耐心，薪资：8K-12K/月。",profile:{mustHave:["能独立完成一节课的完整授课","表达清晰有耐心"]},roundPlan,llmConsent:false},201);
+    const [view]=(await api("/jobs/"+j.id+"/kb")).rounds;
+    assert.deepEqual(view.topics.map(t=>t.topic),["个人职责","独立授课","解决困难","团队协作","沟通分歧","求职动机"]);
+    assert.match(view.opening,/自我介绍/);
+    assert.match(view.closing[0].question,/8K-12K/);
+    const who={name:"初筛测试",phone:"10000000987"};
+    const c=await api("/candidates",{...who,resume,jobId:j.id,llmConsent:false},201);
+    const plan=await api("/interviews",{candidateId:c.id,round:"r1",llmConsent:false},201);
+    assert.deepEqual(plan.preview.map(p=>p.topic),["自我介绍","个人职责","独立授课","解决困难","团队协作","求职动机","薪资沟通","到岗时间","候选人提问"]);
+    assert.match(plan.preview[6].question,/8K-12K/);
+    token=(await activate(c,who)).token;
+    const path="/candidate/interviews/"+plan.interviewId;
+    let q=await api(path+"/start",{consent:true});
+    for(let i=0;i<9;i++){
+      if(i===1)assert.match(q.question.question,/刚才提到/);
+      q=await api(path+"/turn",i===0||i===6?await spoken(plan.interviewId,q.turnId):{action:"skip",turnId:q.turnId});
+    }
+    assert.ok(q.completed);
+    assert.equal(q.report.questions.length,5);
+    assert.equal(q.report.logistics.length,3);
+    assert.ok(q.report.screening.hold);
+    assert.equal(q.report.verdict.code,"review");
+    assert.deepEqual(q.report.dimensions.map(d=>d.weight),[.25,.4,.15,.1,.1]);
+    await api("/interviews",{candidateId:c.id,round:"r2",llmConsent:false},409);
+    await api("/interviews",{candidateId:c.id,round:"r2",llmConsent:false,overrideReason:"补充材料已由招聘负责人复核"},201);
+    assert.match(q.report.logistics[0].answer,/订单/);
+    await api("/candidates/"+c.id+"?force=1",undefined,200,"DELETE");
+    token=(await api("/candidate/login",person)).token;
+  });
   await t.test("相同销售岗位按不同简历出题，门店二面重启后仍按业务维度结算",async()=>{
     const assign = resume => api("/interviews",{role:"软件销售",resume,round:"r1",llmConsent:false},201);
     const a = await assign("负责大客户续约，续签率提升到百分之九十。");

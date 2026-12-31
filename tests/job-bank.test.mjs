@@ -65,3 +65,36 @@ test("人工编辑没有满分答案或没有评分点时拒绝写入",()=>{
  assert.throws(()=>freezeProbe({...q,pointRule:null}),/评分点/);
  assert.equal(freezeProbe(q).referenceAnswer,q.rubric[4]);
 });
+
+test("HR 初筛与专业面分开，4 到 6 题均覆盖本轮维度并保持正常面试顺序",async()=>{
+ for(const title of ["教师","销售","客服","财务会计","招聘专员","餐饮店长","供应链","质检","内容运营","产品经理","Java开发工程师","行政文员"]){
+  for(const count of [4,5,6]){
+   const jd={title,roundPlan:["hr","job","job","job"].map((track,i)=>({track,level:Math.min(3,i+1),count,minutes:20,followUps:1})),
+     mustHave:title==="教师"?["表达清晰有耐心","能独立完成一节课的完整授课"]:[]};
+   const rounds=jobRounds(jd,title,ROUNDS);
+   const {items,coverage}=await buildJobBank({jd,title,rounds});
+   assert.doesNotMatch(JSON.stringify(items),/上线取舍|第一次独立处理时|关键样本和失败样本|接手时记录不全/);
+   const history=[];
+   for(const round of rounds){
+    const picked=selectSaved({items,round,rounds,jd,history,seed:"hr"});
+    assert.equal(new Set(picked.map(q=>q.dimension)).size,round.dimensions.length);
+    assert.equal(picked.length,count);
+    if(round.id==="r1"){
+     assert.equal(picked[0].topic,"个人职责");
+     assert.equal(picked.at(-1).topic,"求职动机");
+     assert.equal(picked.filter(q=>q.dimension==="核心岗位要求").length,count===6?2:1);
+     assert.equal(round.dimensions.reduce((s,d)=>s+Math.round(100*d.weight),0),100);
+     assert.ok(picked.every(q=>q.source==="template"));
+     if(title==="教师")assert.match(picked[1].question,/备课/);
+    }
+    if(title==="教师"&&round.id==="r2"){
+     assert.equal(coverage.matched.length,2);
+     assert.ok(items.some(t=>t.round==="r2"&&t.topic==="换种讲法"&&t.probes[0].referenceAnswer.includes("四分之一")));
+     if(count>=5)assert.ok(picked.some(q=>["独立授课","换种讲法"].includes(q.topic)));
+    }
+    history.push(...picked);
+   }
+   assert.equal(new Set(history.map(q=>q.question)).size,history.length);
+  }
+ }
+});

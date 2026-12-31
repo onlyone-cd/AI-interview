@@ -121,7 +121,7 @@
   // 四项能力雷达图。纯 SVG，不引图表库：维度固定 4 个，需求就是「一眼看出哪块塌了」。
   // 未考察的维度按 0 画，但把分值写成「—」，否则会被误读成考了 0 分。
   function radarSvg(dimensions) {
-    const list = (dimensions || []).slice(0, 4);
+    const list = (dimensions || []).slice(0, 5);
     if (list.length < 3) return "";
     const cx = 160, cy = 122, R = 74;
     const n = list.length;
@@ -131,8 +131,8 @@
     };
     const polygon = (ratio) => list.map((_, i) => at(i, ratio).map((v) => v.toFixed(1)).join(",")).join(" ");
     const area = list.map((item, i) => at(i, Math.max(0, Math.min(100, item.score ?? 0)) / 100).map((v) => v.toFixed(1)).join(",")).join(" ");
-    const anchor = ["middle", "start", "middle", "end"];
-    const shift = [[0, -10], [10, 4], [0, 18], [-10, 4]];
+    const anchor = n===5?["middle","start","start","end","end"]:["middle", "start", "middle", "end"];
+    const shift = n===5?[[0,-18],[5,1],[6,12],[-6,12],[-5,1]]:[[0, -18], [8, 4], [0, 18], [-8, 4]];
     return `<svg viewBox="0 0 320 250" class="radar" role="img" aria-label="能力雷达图">
       <g class="radar-grid">
         ${[0.25, 0.5, 0.75, 1].map((ratio) => `<polygon points="${polygon(ratio)}" />`).join("")}
@@ -457,20 +457,20 @@
   function planEditor(existing) {
     const plan=existing?.profile?.roundPlan;
     const fields=[
-      ["track","考察方向",[["job","岗位实务（软件岗用技术题）"],["tech","技术研发"],["executive","高阶管理"]]],
+      ["track","考察方向",[["hr","HR 初筛（仅一面）"],["job","岗位实务（软件岗用技术题）"],["tech","技术研发"],["executive","高阶管理"]]],
       ["level","难度",[[1,"基础 · 核实经历"],[2,"进阶 · 比较方案"],[3,"专家 · 决策与风险"]]],
       ["count","主问题数",[4,5,6].map(n=>[n,n+" 题"])],
       ["followUps","每题最多追问",[0,1,2].map(n=>[n,n+" 次"])]
     ];
     const container=$("#planEditor");
     const size=$("#planSize");
-    size.value=String(plan?.length || 0);
+    size.value=String(plan?.length || (existing?0:3));
     for(let i=0;i<4;i++){
-      const initial=plan?.[i] || {track:"job",level:Math.min(i+1,3),count:Math.max(4,6-i),followUps:2,minutes:[35,45,30,30][i]};
+      const initial=plan?.[i] || {track:i?"job":"hr",level:[1,1,2,3][i],count:i?Math.max(4,6-i):6,followUps:i?2:1,minutes:[20,45,30,30][i]};
       const block=document.createElement("fieldset");
       block.className="plan-step";
       block.innerHTML="<legend>第 "+(i+1)+" 轮</legend>"+fields.map(([key,label,values])=>
-        '<label>'+label+'<select class="select" name="'+key+'">'+values.map(([v,text])=>
+        '<label>'+label+'<select class="select" name="'+key+'">'+values.filter(([v])=>!i||v!=='hr').map(([v,text])=>
           '<option value="'+v+'" '+(v===initial[key]?"selected":"")+'>'+text+'</option>').join("")+'</select></label>'
       ).join("")+'<label>预计分钟数<input class="input" type="number" inputmode="numeric" min="5" max="90" name="minutes" value="'+Number(initial.minutes)+'"></label>';
       container.append(block);
@@ -494,7 +494,7 @@
       const t=selected();
       name.value=t?.name||"";
       for(const id of ["applyTemplate","updateTemplate","deleteTemplate"])$("#"+id).disabled=!t;
-      $("#templateInfo").textContent=t?t.plan.map((r,i)=>(i+1)+"轮 · "+({job:"岗位",tech:"技术",executive:"管理"})[r.track]+" / "+["","基础","进阶","专家"][r.level]+" / "+r.count+" 题 / "+r.minutes+" 分钟 / 追问 "+r.followUps+" 次").join(" ｜ "):"选择模板后点击套用，或配置自定义轮次后另存。修改模板不改变已保存岗位。";
+      $("#templateInfo").textContent=t?t.plan.map((r,i)=>(i+1)+"轮 · "+({hr:"HR 初筛",job:"岗位",tech:"技术",executive:"管理"})[r.track]+" / "+["","基础","进阶","专家"][r.level]+" / "+r.count+" 题 / "+r.minutes+" 分钟 / 追问 "+r.followUps+" 次").join(" ｜ "):"选择模板后点击套用，或配置自定义轮次后另存。修改模板不改变已保存岗位。";
     }
     async function reload(id){
       data=await api(url);
@@ -557,11 +557,11 @@
           <div class="row"><button class="btn" id="createTemplate">另存为新模板</button><button class="btn" id="updateTemplate" disabled>更新所选模板</button></div>
         </div>`:""}
         <div class="field"><label for="planSize">面试方案</label>
-          <select class="select" id="planSize"><option value="0">沿用默认三轮</option>
+          <select class="select" id="planSize"><option value="0">沿用原三轮（岗位实务起面）</option>
           <option value="1">自定义 1 轮</option><option value="2">自定义 2 轮</option><option value="3">自定义 3 轮</option><option value="4">自定义 4 轮（一面、二面、三面、终面）</option></select>
         </div>
         <div id="planEditor"></div>
-        <p class="hint">一面另含不计分的自我介绍。预计时长仅供参考，不强制结束。保存后自动匹配题库并补齐缺项。面试方案变更只影响新排期。</p>
+        <p class="hint">建议一面选择 HR 初筛，后续轮次考察岗位实务。初筛另含自我介绍、薪资沟通、到岗时间和候选人提问，均不计分。预计时长仅供参考，不强制结束。保存后自动匹配题库并补齐缺项。面试方案变更只影响新排期。</p>
         <div class="row" style="margin-top:14px">
           <button class="btn primary" id="saveJobBtn">${editing ? "保存修改" : "保存并匹配题库"}</button>
           <button class="btn ghost" id="cancelJob">取消</button>
@@ -782,10 +782,11 @@
     el.content.innerHTML = `
       <div class="card" style="margin-bottom:14px">
         <p class="card-title">知识库概况 · ${profileLine} <span class="muted" style="font-weight:400">生成方式：${kb.automatic?"JD 自动匹配":kb.method === "import" ? "含 Excel 导入" : kb.method === "library" ? "内置题库" : kb.method==="rule-fallback" ? "模型未完成，已采用基础题" : kb.method === "llm" ? (rounds.some(r=>r.sources?.["内置题库"])?"AI 与内置题库":"AI 生成") : "规则模板"} · ${kb.generatedAt ? new Date(kb.generatedAt).toLocaleString("zh-CN") : ""}</span></p>
+        ${rounds[0]?.subtitle==="HR 初筛"?'<p class="hint">一面先做自我介绍，再按下方题目了解经历。最后沟通薪资预期、到岗时间和候选人的问题，这三项只记录，不计分。资质、工作年限和出勤条件按岗位要求单独核实。</p>':kb.automatic?'<p class="hint">如需 HR 初筛，请在「修改岗位」中选择自定义轮次，将第一轮考察方向设为「HR 初筛」并保存。</p>':""}
         ${kb.note ? `<p class="hint" style="color:#b45309">${esc(kb.note)}</p>` : ""}
-        ${kb.automatic?`<p class="hint">排期仅抽取已保存的题目，人工题优先。目标为标准题 70%、岗位题 20%、项目核验 10%，按整套轮次取整，并优先保证维度覆盖。重新匹配保留人工编辑和导入题。</p>
+        ${kb.automatic?`<p class="hint">排期仅抽取已保存的题目，人工题优先。HR 初筛按经历、核心要求、困难、协作和动机展开，业务面优先使用岗位情境，技术面按整套轮次分配题量。重新匹配保留人工编辑和导入题。</p>
         <details><summary>查看生成时的 JD 覆盖情况</summary>
-        ${[["matched","已有题匹配"],["generated","AI 按缺口补齐"],["fallback","预设情境补位，建议检查专业深度"]].map(([k,label])=>'<p><b>'+label+'</b>　'+esc(kb.coverage[k].join("、")||"无")+'</p>').join("")}</details>`:`
+        ${[["matched","已有题匹配"],["generated","AI 按缺口补齐"],["fallback","尚未匹配，建议人工补题"]].map(([k,label])=>'<p><b>'+label+'</b>　'+esc(kb.coverage[k].join("、")||"无")+'</p>').join("")}</details>`:`
         ${kb.hasLibrary?'<p class="hint">技术岗位生成时会合并匹配的内置题。使用内置题库会替换现有题库，不调用模型。补生成只给尚无岗位专属题的轮次追加问题。</p>':""}
         <p class="hint">同一岗位使用相同的评分维度。系统结合简历选择问题，缺少的维度用岗位基础题补齐。</p>
         <p class="hint">改单条用知识点右上的「编辑」，加一条用下方「补充知识点」；<b>「重建知识库」会覆盖全部人工改动</b>，JD 没变就别重建。</p>`}
@@ -806,13 +807,14 @@
         <p class="hint">${esc(active.goal)} · 约 ${active.minutes} 分钟 · 每场 ${active.planned} 题</p>
       </div>
       <div style="margin-top:12px">
+        ${active.opening?`<div class="topic"><b>自我介绍</b> <span class="badge">开场 · 不计分</span><p class="topic-q">${esc(active.opening)}</p><p class="hint">开场会根据候选人的经历调整。首题优先承接自我介绍或简历中的具体内容。</p></div>`:""}
         ${active.topics.map((topic) => `
           <div class="topic">
             <div class="topic-head">
               <b>${esc(topic.topic)}</b>
               <span class="badge blue">${esc(topic.dimension)}</span>
               <span class="badge">权重 ${topic.weight}</span>
-              <span class="badge">${topic.source === "edited" ? "人工编辑" : topic.source === "import" ? "Excel 导入" : topic.source === "library" ? "内置题库" : topic.source === "project"?"项目核验":topic.source === "duty"?"岗位情境":topic.source === "jd"&&kb.automatic?"AI 补题":topic.source === "resume" ? "简历相关" : topic.source === "template" ? "补齐项" : "JD 要求"}</span>
+              <span class="badge">${topic.probes.some(p=>p.pausedInHr)?"旧题 · 初筛停用":topic.source === "edited" ? "人工编辑" : topic.source === "import" ? "Excel 导入" : topic.source === "library" ? "内置题库" : topic.source === "project"?"项目核验":topic.source === "duty"?"岗位情境":topic.source === "jd"&&kb.automatic?"AI 补题":topic.source === "resume" ? "简历相关" : topic.source === "template" ? (active.opening?"HR 初筛":"岗位基础题") : "JD 要求"}</span>
               ${can("kb:manage") ? `<span class="topic-ops">
                 <button class="btn ghost small" data-edit-topic="${topic.id}">编辑</button>
                 <button class="btn ghost small danger" data-del-topic="${topic.id}">删除</button>
@@ -820,6 +822,7 @@
             </div>
             ${topic.probes.map((probe) => `
               <p class="topic-q">${esc(probe.question)}</p>
+              ${active.opening&&probe.followUps?.[0]?`<p class="hint">可选追问　${esc(probe.followUps[0])}</p>`:""}
               ${probe.referenceAnswer?`<p><b>参考答案</b>　${esc(probe.referenceAnswer)}</p>`:""}
               <p class="hint">考察点：${esc(probe.intent || "")}</p>
               ${probe.pointRule ? '<details><summary>按评分点计分 · '+probe.pointRule.points.length+' 项 · 100 分 · '+esc(probe.pointRule.revision||'')+'</summary>'+probe.pointRule.points.map(p=>'<p><b>'+p.weight+' 分</b>　'+esc(p.criterion)+(p.alternative?'<br>等效表达　'+esc(p.alternative):'')+'</p>').join("")+(probe.pointRule.fatal?'<p>关键错误　'+esc(probe.pointRule.fatal)+'</p>':'')+'</details>':'<p class="hint">按原有档位评分</p>'}
@@ -829,6 +832,7 @@
               ${(probe.keywords || []).length ? `<div class="chips">${probe.keywords.map((word) => `<span>${esc(word)}</span>`).join("")}</div>` : ""}
             `).join("")}
           </div>`).join("") || `<div class="card"><p class="empty">这一轮还没有知识点，点「重建知识库」补齐</p></div>`}
+        ${(active.closing||[]).map(q=>`<div class="topic"><b>${esc(q.topic)}</b> <span class="badge">收尾 · 不计分</span><p class="topic-q">${esc(q.question)}</p></div>`).join("")}
       </div>
       ${can("kb:manage") ? `<div class="row" style="margin-top:4px">
         <button class="btn" id="addTopic">+ 补充知识点</button>
@@ -1586,7 +1590,16 @@
               ${report.participation?`<p class="hint">主问题作答 ${esc(report.participation.answered)} / ${esc(report.participation.total)}（${esc(report.participation.percent)}%） · 主动跳过 ${esc(report.participation.skipped)} · 待复核 ${esc(report.participation.pending)}</p>`:""}
             </div>
           </div>
-          <section class="card" style="margin:14px 0;overflow-wrap:anywhere">
+          ${report.screening?`<section class="card" style="margin:14px 0;overflow-wrap:anywhere">
+            <p class="card-title">岗位要求与实际经历核对</p>
+            <p class="hint">简历仅提供线索。支持表示有作答证据，资质和履历真实性仍需 HR 核验。未问到的项目不判为不符合。</p>
+            ${report.screening.checks.map(x=>`<div style="padding:10px 0;border-top:1px solid #e7ebf0">
+             <span class="badge">${esc(x.required?"必备":"职责")} · ${esc(x.kind)}</span> <b>${esc(x.label)}</b>
+             <span class="badge ${x.status==="支持"?"green":"warn"}">${esc(x.status)}</span>
+             <p>简历线索　${esc(x.resume||"未找到直接描述")}</p>
+             <p>面试原话　${esc(x.quote||"暂无可核实的原话")} ${x.answerId?sourceLink(x.answerId):""}</p>
+             ${x.reason?"<p>"+esc(x.reason)+"</p>":""}
+            </div>`).join("")||"未设置具体岗位要求，请结合简历复核。"}</section>`:`<section class="card" style="margin:14px 0;overflow-wrap:anywhere">
             <p class="card-title">本轮 JD 要求覆盖率 · ${fit?.percent==null?"暂无可统计要求":fit.percent+"%（"+fit.covered+" / "+fit.total+"）"}</p>
             <p class="hint">按面试安排时的岗位要求统计。主问题直接考察且已作答即计入覆盖，待复核也计入。仅在追问中提到的要求不单独计入。跳过和未提问留在分母，资历另核项不计入分母。覆盖率不代表达标率。</p>
             ${(fit?.rows||[]).map(r=>`<div style="padding:9px 0;border-top:1px solid #e7ebf0">
@@ -1595,7 +1608,7 @@
               ${r.items.map(t=>t.answerId&&t.status!=="已跳过"?`<button class="btn small" data-verify-audio="${Number(t.answerId)}">第 ${t.number} 题 · ${esc(t.status)}</button>`:"").join(" ")}
             </div>`).join("")}
             <p class="hint">单项关联题低于 3 档标为需加强，多项共用一题请分项核实。自动关联可能遗漏近义表述，请结合原话确认。</p>
-          </section>
+          </section>`}
           <div class="report-grid">
             <div class="radar-wrap">${report.total==null?"复核后显示能力图":radarSvg(dims)}</div>
             <div class="dim-list">
@@ -1610,6 +1623,7 @@
           </div>
           <p class="rule-note"><b>评分规则 · ${esc(report.scoringRule?.name || "首答为主、追问补充")}</b>${esc(report.scoringRule?.desc || "")}</p>
         </div>
+        ${report.logistics?.length ? '<div class="card"><p class="card-title">HR 沟通记录 · 不计分</p>'+report.logistics.map(x=>'<p><b>'+esc(x.topic)+'</b>　'+esc(x.answer)+'</p>').join("")+'</div>' : ""}
         ${report.opening ? `<div class="card" style="margin-top:12px">
           <p class="card-title">开场 · 自我介绍 <span class="muted" style="font-weight:400">不计分 · 后续承接题的线索来源</span></p>
           <p style="margin:0 0 8px;font-size:12px;color:#666">${esc(report.opening.question || "")}</p>

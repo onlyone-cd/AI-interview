@@ -7,7 +7,7 @@ export const lines = {
 };
 
 export function openingSteps(data) {
-  const topic = ({tech:"讨论技术问题和方案选择",executive:"讨论管理经历、组织与经营决策",job:"结合岗位实际工作展开交流"})[data.roundTrack] || {
+  const topic = ({hr:"先聊聊您的经历和团队协作，再沟通薪资预期和到岗时间，最后留时间给您提问",tech:"讨论技术问题和方案选择",executive:"讨论管理经历、组织与经营决策",job:"结合岗位实际工作展开交流"})[data.roundTrack] || {
     r1:"聊聊您的过往经历和专业技能",
     r2:"深入聊聊您遇到的实际难题和做过的选择",
     r3:"聊聊您的职业规划、协作经历和对岗位的期待"

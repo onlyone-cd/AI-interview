@@ -1,5 +1,6 @@
 // 原创口述案例。公开参考方向与适用边界见 interview-sources.md。
-const tracks={tech:"技术研发",executive:"高阶管理",job:"岗位实务"};
+import {hrDimensions} from "./hr-screen.mjs";
+const tracks={hr:"HR 初筛",tech:"技术研发",executive:"高阶管理",job:"岗位实务"};
 const levels=["基础","进阶","专家"];
 const standards=[
   "说明个人职责、基本步骤和结果，区分亲自做过与团队成果",
@@ -8,7 +9,7 @@ const standards=[
 ];
 
 export function validPlan(plan){
-  return Array.isArray(plan) && plan.length>=1 && plan.length<=4 && plan.every(p=>
+  return Array.isArray(plan) && plan.length>=1 && plan.length<=4 && plan.every((p,i)=> (i===0||p?.track!=="hr") &&
     p && Object.hasOwn(tracks,p.track) && typeof p.track==="string" &&
     Number.isInteger(p.level) && p.level>=1 && p.level<=3 &&
     Number.isInteger(p.count) && p.count>=4 && p.count<=6 &&
@@ -79,6 +80,12 @@ export function plannedRounds(plan,base){
   const used=new Map();
   return plan.map(({track,level,count,minutes,followUps},i)=>{
     const original=base[i];
+    if(track==="hr"){
+      const dimensions=hrDimensions(count),focus=dimensions.map(d=>d.name);
+      return {...original,track,level,followUps,count,minutes,focus,family:"HR 初筛",subtitle:"HR 初筛",
+        goal:"了解实际经历、问题处理、团队协作与求职动机，另行记录薪资预期和到岗时间",
+        dimensions};
+    }
     if(track==="job" && !original.family)track="tech";
     const data=cases[track]?.[level-1];
     const focus=data?data.slice(0,4).map(row=>row[0]):original.focus;

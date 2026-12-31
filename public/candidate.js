@@ -1019,7 +1019,7 @@
   // 四项能力雷达图。候选人端要一眼看懂「哪块塌了」，所以标签直接带分值。
   // 未考察的维度按 0 画、分值写「未考察」，避免被当成考了 0 分。
   function radarSvg(dimensions) {
-    const list = (dimensions || []).slice(0, 4);
+    const list = (dimensions || []).slice(0, 5);
     if (list.length < 3) return "";
     const cx = 160, cy = 118, R = 70;
     const n = list.length;
@@ -1029,8 +1029,8 @@
     };
     const polygon = (ratio) => list.map((_, i) => at(i, ratio).map((v) => v.toFixed(1)).join(",")).join(" ");
     const area = list.map((item, i) => at(i, Math.max(0, Math.min(100, item.score ?? 0)) / 100).map((v) => v.toFixed(1)).join(",")).join(" ");
-    const anchor = ["middle", "start", "middle", "end"];
-    const shift = [[0, -10], [10, 4], [0, 18], [-10, 4]];
+    const anchor = n===5?["middle","start","start","end","end"]:["middle", "start", "middle", "end"];
+    const shift = n===5?[[0,-18],[5,1],[6,12],[-6,12],[-5,1]]:[[0, -18], [8, 4], [0, 18], [-8, 4]];
     return `<svg viewBox="0 0 320 244" class="radar" role="img" aria-label="能力雷达图">
       <g class="radar-grid">
         ${[0.25, 0.5, 0.75, 1].map((ratio) => `<polygon points="${polygon(ratio)}" />`).join("")}
